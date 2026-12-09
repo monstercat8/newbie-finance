@@ -174,9 +174,17 @@ var ITEMS=[
  {id:'grad',slot:'hat',n:'学士帽',p:150},
  {id:'top',slot:'hat',n:'绅士礼帽',p:200},
  {id:'wings',slot:'back',n:'天使翅膀',p:300},
- {id:'crown',slot:'hat',n:'理财之王皇冠',p:450}
+ {id:'crown',slot:'hat',n:'理财之王皇冠',p:450},
+ {id:'bg_sky',slot:'bg',n:'蓝天白云背景',p:60},
+ {id:'bg_grass',slot:'bg',n:'青青草地背景',p:100},
+ {id:'bg_night',slot:'bg',n:'星空夜晚背景',p:180},
+ {id:'bg_city',slot:'bg',n:'金融大楼背景',p:260}
 ];
 var ACC={
+ bg_sky:'<rect x="0" y="0" width="100" height="100" rx="22" fill="#CFE8FF"/><ellipse cx="22" cy="20" rx="14" ry="6" fill="#fff"/><ellipse cx="32" cy="16" rx="9" ry="6" fill="#fff"/><ellipse cx="78" cy="30" rx="12" ry="5" fill="#fff"/><ellipse cx="86" cy="26" rx="7" ry="5" fill="#fff"/>',
+ bg_grass:'<rect x="0" y="0" width="100" height="100" rx="22" fill="#DFF5E3"/><circle cx="80" cy="18" r="8" fill="#FFD66B"/><path d="M0 76 Q30 64 60 74 T100 70 V78 A22 22 0 0 1 78 100 H22 A22 22 0 0 1 0 78 Z" fill="#7FD6A0"/>',
+ bg_night:'<rect x="0" y="0" width="100" height="100" rx="22" fill="#2B2750"/><circle cx="82" cy="20" r="9" fill="#FFF3C4"/><circle cx="86" cy="17" r="8" fill="#2B2750"/><circle cx="16" cy="18" r="1.6" fill="#fff"/><circle cx="34" cy="10" r="1.2" fill="#fff"/><circle cx="12" cy="40" r="1.2" fill="#fff"/><circle cx="60" cy="14" r="1.4" fill="#fff"/><circle cx="90" cy="48" r="1.2" fill="#fff"/><circle cx="22" cy="82" r="1.3" fill="#fff"/><circle cx="88" cy="84" r="1.5" fill="#fff"/>',
+ bg_city:'<rect x="0" y="0" width="100" height="100" rx="22" fill="#FFE3C2"/><rect x="8" y="50" width="16" height="38" fill="#B9A5E8"/><rect x="26" y="34" width="14" height="54" fill="#8E7CC3"/><rect x="60" y="40" width="14" height="48" fill="#8E7CC3"/><rect x="76" y="56" width="16" height="32" fill="#B9A5E8"/><path d="M0 86 H100 V78 A22 22 0 0 1 78 100 H22 A22 22 0 0 1 0 78 Z" fill="#6B5B9A"/>',
  wings:'<path d="M24 64 Q-10 52 0 20 Q22 28 34 52Z" fill="#fff" stroke="#BCD6FF" stroke-width="2"/><path d="M76 64 Q110 52 100 20 Q78 28 66 52Z" fill="#fff" stroke="#BCD6FF" stroke-width="2"/>',
  shades:'<rect x="26" y="39" width="22" height="15" rx="6" fill="#2B2233"/><rect x="52" y="39" width="22" height="15" rx="6" fill="#2B2233"/><path d="M48 45 H52" stroke="#2B2233" stroke-width="3"/><path d="M31 43 L37 43" stroke="#fff" stroke-width="2" opacity=".6" stroke-linecap="round"/><path d="M57 43 L63 43" stroke="#fff" stroke-width="2" opacity=".6" stroke-linecap="round"/>',
  scarf:'<path d="M22 80 Q50 98 78 80 L80 91 Q50 108 20 91 Z" fill="#2FBF97"/><rect x="66" y="86" width="11" height="20" rx="3" fill="#1E9E7D"/>',
@@ -202,7 +210,7 @@ function pig(m,size,plain,only){
     :'<circle cx="38" cy="47" r="4" fill="#3A2547"/><circle cx="64" cy="45" r="4" fill="#3A2547"/><path d="M58 37 L70 36" stroke="#3A2547" stroke-width="2.2" stroke-linecap="round"/>');
   var coin=eq.hat?'':'<circle cx="50" cy="16" r="9" fill="#FFC247" stroke="#D99A12" stroke-width="2"/><text x="50" y="20" font-size="11" font-weight="700" text-anchor="middle" fill="#9C7000" font-family="sans-serif">RM</text>';
   return '<svg class="pig" width="'+size+'" height="'+size+'" viewBox="0 0 100 100" style="overflow:visible" role="img" aria-label="小猪">'+
-    a('back')+
+    a('bg')+a('back')+
     '<path d="M18 38 Q14 14 36 22 Q34 34 28 44 Z" fill="#FF8FB4"/><path d="M82 38 Q86 14 64 22 Q66 34 72 44 Z" fill="#FF8FB4"/>'+
     '<circle cx="50" cy="56" r="35" fill="#FFB8D0"/>'+
     '<circle cx="27" cy="62" r="6" fill="#FF7BA5" opacity=".55"/><circle cx="73" cy="62" r="6" fill="#FF7BA5" opacity=".55"/>'+
@@ -489,7 +497,7 @@ function detailText(){
   return LEVELS.map(function(l){
     var pl=(S.plays||{})[l.id],st=S.stars[l.id]||0;
     if(!pl&&!st)return '';
-    return l.name+' '+'★★★'.slice(0,st)+'☆☆☆'.slice(0,3-st)+(pl?' 玩'+pl.p+'次 答对'+(pl.t?Math.round(pl.c/pl.t*100):0)+'%':'');
+    return l.name+' '+'★★★'.slice(0,st)+'☆☆☆'.slice(0,3-st)+(pl?' 玩'+pl.p+'次 答对'+(pl.t?Math.round(pl.c/pl.t*100):0)+'%'+(pl.h?' 提示'+pl.h+'次':''):'');
   }).filter(Boolean).join('\n');
 }
 function summary(){
@@ -731,8 +739,8 @@ function home(){
 function shop(msg){
   setAt('shop');
   S.owned=S.owned||{};S.equip=S.equip||{};
-  var slotName={hat:'帽子',face:'脸部',neck:'脖子',bow:'发饰',back:'背部'};
-  app.innerHTML=bar('🛍️ 小猪衣橱')+'<div class="card" style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="padding:14px 18px">'+pig('happy',150)+'</div><div class="chip">🪙 '+S.coins+' 金币</div><p class="sub" style="margin:0;text-align:center">'+(msg||'答题、完成关卡和模拟投资都能赚金币，赚到的钱就能给小猪买新装扮。')+'</p></div>'+
+  var slotName={hat:'帽子',face:'脸部',neck:'脖子',bow:'发饰',back:'背部',bg:'背景'};
+  app.innerHTML=bar('🛍️ 小猪衣橱')+'<div class="card" style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="padding:14px 18px">'+pig('happy',150)+'</div><div class="chip">🪙 '+S.coins+' 金币</div><p class="sub" style="margin:0;text-align:center">'+(msg||'答题、完成关卡和模拟投资都能赚金币，赚到的钱可以买新装扮、背景，也可以在答题时买提示。')+'</p></div>'+
    '<div class="grid" style="margin-top:14px">'+ITEMS.map(function(it){
      var own=S.owned[it.id],on=S.equip[it.slot]===it.id;
      var btn=own?'<button class="btn small '+(on?'alt':'')+'" data-a="eq" data-id="'+it.id+'">'+(on?'脱下':'穿上')+'</button>':'<button class="btn small" data-a="buy" data-id="'+it.id+'"'+(S.coins<it.p?' disabled style="opacity:.5"':'')+'>🪙 '+it.p+' 购买</button>';
@@ -757,29 +765,40 @@ function lessonLevel(l,html,init,qs){
 }
 
 /* ---------- quiz engine ---------- */
+var HINT_COST=8;
 function runQuiz(l,qs,intro){
   qs=shuffle(qs).slice(0,10);var i=0,ok=0;S.plays=S.plays||{};var pl=S.plays[l.id]||(S.plays[l.id]={p:0,c:0,t:0});pl.p++;
   function show(){
     setAt('quiz',l.id,i+1,qs.length);
-    var q=qs[i];var opts=q.o.map(function(t,k){return {t:t,k:k};});if(!q.fix)opts=shuffle(opts);
+    var q=qs[i],hinted=false;var opts=q.o.map(function(t,k){return {t:t,k:k};});if(!q.fix)opts=shuffle(opts);
     app.innerHTML=bar(l.ico+' '+l.name)+'<div class="qbox"><div class="qhead">'+pig('think',64)+'<div class="prog"><i style="width:'+(i/qs.length*100)+'%"></i></div><span class="sub">'+(i+1)+'/'+qs.length+'</span></div>'+
-      '<div class="qtext">'+q.q+'</div><div class="opts">'+opts.map(function(o,n){return '<button class="opt" data-k="'+o.k+'">'+o.t+'</button>';}).join('')+'</div><div id="fb"></div></div>';
+      '<div class="qtext">'+q.q+'</div><div class="opts">'+opts.map(function(o,n){return '<button class="opt" data-k="'+o.k+'">'+o.t+'</button>';}).join('')+'</div>'+(q.o.length>2?'<div class="row" style="margin-top:10px"><button class="btn alt small" id="hint"'+(S.coins<HINT_COST?' disabled style="opacity:.5"':'')+'>💡 提示（-'+HINT_COST+' 金币，排除一个错的）</button><span class="sub" id="hintm"></span></div>':'')+'<div id="fb"></div></div>';
     wireBack();
     var bs=app.querySelectorAll('.opt');
+    if($('#hint'))$('#hint').onclick=function(){
+      if(hinted||S.coins<HINT_COST)return;
+      var cand=[];for(var m=0;m<bs.length;m++){if(+bs[m].getAttribute('data-k')!==q.a&&!bs[m].disabled)cand.push(bs[m]);}
+      if(cand.length<2)return;
+      var x=cand[Math.floor(Math.random()*cand.length)];
+      x.disabled=true;x.style.opacity='.35';x.style.textDecoration='line-through';
+      S.coins-=HINT_COST;pl.h=(pl.h||0)+1;hinted=true;save();
+      this.disabled=true;this.style.opacity='.5';$('#hintm').textContent='已排除一个错误选项。用了提示的题，不计入答对率。';
+    };
     for(var n=0;n<bs.length;n++)bs[n].onclick=function(){
       var k=+this.getAttribute('data-k'),right=k===q.a;
       for(var m=0;m<bs.length;m++){bs[m].disabled=true;if(+bs[m].getAttribute('data-k')===q.a)bs[m].className='opt ok';}
+      if($('#hint'))$('#hint').disabled=true;
       if(!right)this.className='opt no';
       if(right){ok++;addCoins(10);}
-      pl.t++;if(right)pl.c++;
+      pl.t++;if(right&&!hinted)pl.c++;
       var key=qkey(l,q),added=false;
       if(key){
-        if(right){var w0=S.wrong[key];if(w0&&Date.now()>=(w0.due||0)){w0.s=(w0.s||0)+1;if(w0.s>=2)delete S.wrong[key];else w0.due=Date.now()+12*3600*1000;}}
+        if(right&&!hinted){var w0=S.wrong[key];if(w0&&Date.now()>=(w0.due||0)){w0.s=(w0.s||0)+1;if(w0.s>=2)delete S.wrong[key];else w0.due=Date.now()+12*3600*1000;}}
         else{S.wrong[key]={s:0,due:Date.now()};added=true;}
         save();
       }
       app.querySelector('.qhead svg').outerHTML=pig(right?'happy':'sad',64);
-      $('#fb').innerHTML='<div class="fb '+(right?'ok':'no')+'"><b>'+(right?'答对了！+10 金币':'差一点！已记入错题本')+'</b><br>'+q.why+'</div><div class="row" style="margin-top:12px"><button class="btn" id="nx">'+(i+1<qs.length?'下一题 →':'看结果')+'</button></div>';
+      $('#fb').innerHTML='<div class="fb '+(right?'ok':'no')+'"><b>'+(right?'答对了！+10 金币'+(hinted?'（用了提示）':''):'差一点！已记入错题本')+'</b><br>'+q.why+'</div><div class="row" style="margin-top:12px"><button class="btn" id="nx">'+(i+1<qs.length?'下一题 →':'看结果')+'</button></div>';
       $('#nx').onclick=function(){i++;if(i<qs.length)show();else finish();};
     };
   }
