@@ -156,8 +156,10 @@ input[type=search]{width:100%;padding:10px 14px;border-radius:99px;border:2px so
 (function(){
 "use strict";
 var app=document.getElementById('app');
-var S={coins:0,xp:0,stars:{},learned:{},owned:{},equip:{},seen:{},wrong:{},openAll:false,name:'',nameAsked:0,noShare:false,plays:{},at:null,simBest:null};
-try{var raw=localStorage.getItem('pigfin1');if(raw){var o=JSON.parse(raw);S.coins=o.coins||0;S.stars=o.stars||{};S.learned=o.learned||{};S.xp=o.xp||o.coins||0;S.owned=o.owned||{};S.equip=o.equip||{};S.seen=o.seen||{};S.wrong=o.wrong||{};S.openAll=!!o.openAll;S.name=o.name||'';S.nameAsked=o.nameAsked||0;S.noShare=!!o.noShare;S.plays=o.plays||{};S.at=o.at||null;S.simBest=o.simBest||null;}}catch(e){}
+var S={coins:0,xp:0,stars:{},learned:{},owned:{},equip:{},seen:{},wrong:{},openAll:false,name:'',nameAsked:0,noShare:false,plays:{},at:null,simBest:null,pid:''};
+var REPORT_URL='https://script.google.com/macros/s/AKfycbxWDDSlEXtNqqoQMImSLGrD5XGpGYM5ibSs21WT8Xs0Z-VBumy-HxsDQWt3E6gpexrNIw/exec';
+try{var raw=localStorage.getItem('pigfin1');if(raw){var o=JSON.parse(raw);S.coins=o.coins||0;S.stars=o.stars||{};S.learned=o.learned||{};S.xp=o.xp||o.coins||0;S.owned=o.owned||{};S.equip=o.equip||{};S.seen=o.seen||{};S.wrong=o.wrong||{};S.openAll=!!o.openAll;S.name=o.name||'';S.nameAsked=o.nameAsked||0;S.noShare=!!o.noShare;S.plays=o.plays||{};S.at=o.at||null;S.simBest=o.simBest||null;S.pid=o.pid||'';}}catch(e){}
+if(!S.pid){S.pid='p'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);try{localStorage.setItem('pigfin1',JSON.stringify(S));}catch(e){}}
 function save(){try{localStorage.setItem('pigfin1',JSON.stringify(S));}catch(e){}}
 function $(s){return document.querySelector(s);}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
@@ -483,22 +485,37 @@ function atText(a){
   var m={home:'在首页选关卡',lesson:'在看「'+lvName(a.l)+'」的讲解',quiz:'在「'+lvName(a.l)+'」第 '+a.q+' / '+a.n+' 题',sim:'在投资团第 '+a.q+' / '+a.n+' 季',shop:'在小猪衣橱',dict:'在查字典'};
   return m[a.v]||'—';
 }
+function detailText(){
+  return LEVELS.map(function(l){
+    var pl=(S.plays||{})[l.id],st=S.stars[l.id]||0;
+    if(!pl&&!st)return '';
+    return l.name+' '+'★★★'.slice(0,st)+'☆☆☆'.slice(0,3-st)+(pl?' 玩'+pl.p+'次 答对'+(pl.t?Math.round(pl.c/pl.t*100):0)+'%':'');
+  }).filter(Boolean).join('\n');
+}
 function summary(){
   var wl={},wt=0;
   Object.keys(S.wrong||{}).forEach(function(k){var id=k.split(':')[0];wl[id]=(wl[id]||0)+1;wt++;});
   var mc=LEVELS.filter(function(l){return mastered(l.id);}).length;
-  return {v:1,name:S.name||'',xp:S.xp||0,coins:S.coins||0,rank:rankInfo().name,mastered:mc,levels:LEVELS.length,
+  return {v:1,pid:S.pid,detail:detailText(),name:S.name||'',xp:S.xp||0,coins:S.coins||0,rank:rankInfo().name,mastered:mc,levels:LEVELS.length,
     stars:S.stars||{},plays:S.plays||{},wrong:wl,wrongTotal:wt,learned:Object.keys(S.learned||{}).length,
     at:S.at?{v:S.at.v,l:S.at.l,q:S.at.q,n:S.at.n}:null,atText:atText(S.at),sim:S.simBest||null};
 }
 function scheduleSync(){
-  if(!CLOUD.ok||CLOUD.off||!S.name||S.noShare)return;
+  if(!(CLOUD.ok||REPORT_URL)||CLOUD.off||!S.name||S.noShare)return;
   clearTimeout(CLOUD.timer);CLOUD.timer=setTimeout(pushNow,4000);
 }
 function pushNow(){
-  if(CLOUD.busy||!CLOUD.ok||CLOUD.off||!S.name||S.noShare)return;
+  if(CLOUD.busy||!(CLOUD.ok||REPORT_URL)||CLOUD.off||!S.name||S.noShare)return;
   var s=summary(),key=JSON.stringify(s);
   if(key===CLOUD.last)return;
+  if(REPORT_URL){
+    CLOUD.busy=true;
+    try{
+      fetch(REPORT_URL,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({},s,{t:Date.now()}))})
+        .then(function(){CLOUD.last=key;CLOUD.busy=false;},function(){CLOUD.busy=false;});
+    }catch(e){CLOUD.busy=false;}
+    return;
+  }
   CLOUD.busy=true;
   Promise.resolve().then(function(){return CLOUD.db.doc('players/'+CLOUD.uid).set(Object.assign({},s,{t:Date.now()}));})
     .then(function(){CLOUD.last=key;CLOUD.busy=false;})
@@ -529,10 +546,12 @@ function shareText(){
   return '【小猪财商乐园】'+(s.name||'我')+'的进度\n等级：'+s.rank+'　金币：'+s.coins+'\n已掌握 '+s.mastered+' / '+s.levels+' 关　错题 '+s.wrongTotal+' 道\n现在：'+s.atText+'\n'+makeCode();
 }
 function askName(after){
-  app.innerHTML=bar('✏️ 你的名字')+'<div class="card lesson"><p>输入你的名字，朋友才知道这是谁的进度。</p><input type="search" id="nm" maxlength="20" placeholder="例如：小明" aria-label="你的名字" value="'+esc(S.name||'')+'"><p class="sub" style="font-size:.9rem">只会分享：名字、你玩到哪一关、各关的答对率、金币和等级。不会分享其他任何信息。</p><div class="row"><button class="btn" id="nmok">保存</button><button class="btn alt" id="nmno">先不要</button></div></div>';
-  wireBack();
+  var must=!!REPORT_URL&&!S.name;
+  app.innerHTML=(must?'<div class="top">'+pig('happy',92)+'<div class="bubble"><h1>欢迎来到小猪财商乐园</h1></div></div>':bar('✏️ 你的名字'))+'<div class="card lesson"><p>'+(must?'先给你的角色取一个名字吧！游戏主人会用这个名字看到你玩到哪里。':'输入你的名字，朋友才知道这是谁的进度。')+'</p><input type="search" id="nm" maxlength="20" placeholder="例如：小明" aria-label="你的名字" value="'+esc(S.name||'')+'"><p class="sub" style="font-size:.9rem">只会分享：名字、你玩到哪一关、各关的答对率、金币和等级。不会分享其他任何信息。</p><div class="row"><button class="btn" id="nmok">'+(must?'开始玩':'保存')+'</button>'+(must?'':'<button class="btn alt" id="nmno">先不要</button>')+'</div></div>';
+  if(!must)wireBack();
   $('#nmok').onclick=function(){var v=$('#nm').value.trim();if(!v){$('#nm').focus();return;}S.name=v.slice(0,20);S.noShare=false;S.nameAsked=1;save();scheduleSync();after?after():home();};
-  $('#nmno').onclick=function(){S.nameAsked=1;S.noShare=true;save();home();};
+  if($('#nmno'))$('#nmno').onclick=function(){S.nameAsked=1;S.noShare=true;save();home();};
+  if(must)$('#nm').focus();
 }
 function shareView(){
   if(!S.name){askName(shareView);return;}
@@ -641,7 +660,7 @@ function home(){
   h+='<div class="row" style="margin-top:22px"><button class="btn" id="shop">🛍️ 小猪衣橱</button><button class="btn alt" id="rv">📒 错题本'+(nw?' ('+nw+')':'')+'</button><button class="btn alt" id="dict">📚 小猪字典</button></div>';
   if(!S.name&&!S.nameAsked)h+='<div class="notice" style="margin-top:14px"><span>👋 想让朋友看到你玩到哪里吗？先告诉我你的名字。</span><button class="btn small" id="nm0">好</button></div>';
   h+='<div class="row" style="margin-top:12px"><button class="btn alt small" id="sharebtn">📨 发送进度给朋友</button>'+(CLOUD.owner?'<button class="btn small" id="plr">👀 玩家进度</button>':'')+'</div>';
-  h+='<p class="sub" style="font-size:.85rem;margin:8px 0 0">'+(S.name?('你好，'+esc(S.name)+'。'):'')+(CLOUD.ok&&S.name&&!S.noShare?'你的进度会自动同步给这个游戏的主人。':'进度只存在这台设备上；想让朋友看到，请按「发送进度给朋友」。')+'</p>';
+  h+='<p class="sub" style="font-size:.85rem;margin:8px 0 0">'+(S.name?('你好，'+esc(S.name)+'。'):'')+((CLOUD.ok||REPORT_URL)&&S.name&&!S.noShare?'你的进度会自动同步给这个游戏的主人。':'进度只存在这台设备上；想让朋友看到，请按「发送进度给朋友」。')+'</p>';
   h+='<div class="row" style="margin-top:12px"><button class="btn alt small" id="openall">'+(S.openAll?'🔒 恢复循序渐进':'🔓 我有基础，解锁全部关卡')+'</button></div>';
   h+='<p class="foot">这是学习用的游戏，数字和例子用来帮助理解，不是投资建议。真正的利率、税务和规定会变，实际请以银行、券商和官方公告为准。内容最后核对于2026年12月。</p>';
   app.innerHTML=h;
@@ -1133,8 +1152,10 @@ function mindLevel(l){
 }
 
 
-home();
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){clearTimeout(CLOUD.timer);pushNow();}});
+if(REPORT_URL&&!S.name)askName(function(){home();pushNow();});else home();
 initCloud();
+if(REPORT_URL&&S.name)setTimeout(pushNow,1500);
 })();
 </script>
 
