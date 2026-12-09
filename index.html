@@ -80,6 +80,17 @@ button{font-family:inherit;font-size:inherit;color:inherit}
 .bar h2{flex:1;min-width:0}
 .lesson{display:flex;flex-direction:column;gap:14px;margin-bottom:18px}
 .lesson h3{color:var(--ink)}
+.tbl{overflow-x:auto;max-width:100%}
+.tbl table{border-collapse:collapse;min-width:460px;font-size:.88rem;width:100%}
+.tbl th,.tbl td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.tbl th{background:var(--pinkS)}
+.term{border-bottom:2px dotted var(--pink);cursor:pointer}
+.tpop{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;padding:0 max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-bottom,0px))}
+.tpop .card{max-width:560px;width:100%;box-shadow:0 -4px 24px rgba(0,0,0,.25);border:2px solid var(--pink)}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+.chk input{width:22px;height:22px;flex:none;margin-top:2px}
+.next{background:var(--mintS);border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.next>span{flex:1 1 200px;min-width:0}
 .note{background:var(--sunS);border-radius:14px;padding:10px 14px;font-size:.95rem}
 .tip{background:var(--skyS);border-radius:14px;padding:10px 14px;font-size:.95rem}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
@@ -167,7 +178,7 @@ input[type=search]{width:100%;padding:10px 14px;border-radius:99px;border:2px so
 (function(){
 "use strict";
 var app=document.getElementById('app');
-var S={coins:0,xp:0,stars:{},learned:{},owned:{},equip:{},seen:{},wrong:{},openAll:false,name:'',nameAsked:0,noShare:false,plays:{},at:null,simBest:null,pid:'',sdiff:{}};
+var S={chk:{},coins:0,xp:0,stars:{},learned:{},owned:{},equip:{},seen:{},wrong:{},openAll:false,name:'',nameAsked:0,noShare:false,plays:{},at:null,simBest:null,pid:'',sdiff:{}};
 var REPORT_URL='https://script.google.com/macros/s/AKfycbxWDDSlEXtNqqoQMImSLGrD5XGpGYM5ibSs21WT8Xs0Z-VBumy-HxsDQWt3E6gpexrNIw/exec';
 try{var raw=localStorage.getItem('pigfin1');if(raw){var o=JSON.parse(raw);S.coins=o.coins||0;S.stars=o.stars||{};S.learned=o.learned||{};S.xp=o.xp||o.coins||0;S.owned=o.owned||{};S.equip=o.equip||{};S.seen=o.seen||{};S.wrong=o.wrong||{};S.openAll=!!o.openAll;S.name=o.name||'';S.nameAsked=o.nameAsked||0;S.noShare=!!o.noShare;S.plays=o.plays||{};S.at=o.at||null;S.simBest=o.simBest||null;S.pid=o.pid||'';S.sdiff=o.sdiff||{};}}catch(e){}
 if(!S.pid){S.pid='p'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);try{localStorage.setItem('pigfin1',JSON.stringify(S));}catch(e){}}
@@ -377,6 +388,9 @@ var MKT=[
 /* ---------- extra data ---------- */
 CATS=['基础','借贷','股市','大环境','投资工具','历史危机'];
 V=V.concat([
+['投资工具','Brokerage','券商','帮你买卖股票的公司，需要开户。每次买卖通常要付佣金和其他费用，小额交易时费用占比可能很高。','买RM500的股票，如果有最低收费，费用占比会很大。'],
+['投资工具','Robo-advisor','智能理财平台','在手机上回答几个问题，平台按你的风险承受度配置一组基金并自动调整，通常收管理费。','适合不想自己挑基金的人，但仍要看费用和持有什么。'],
+['投资工具','PIDM','存款保险(PIDM)','成员银行倒闭时，在上限内保障你的存款。投资、基金、股票不在保障范围内。','银行储蓄和定存有保障；买基金亏损没有。'],
 ['基础','Net Worth','净资产','你拥有的所有资产，减去所有负债后剩下的钱。是衡量财务健康的核心数字。','房子+存款共RM600,000，房贷还剩RM400,000，净资产RM200,000。'],
 ['基础','Budget','预算','事先规划每个月的收入要怎么花、怎么存，避免月底才发现钱不见了。','常见做法：必要开销、想要的东西、储蓄投资，先分好比例。'],
 ['基础','Opportunity Cost','机会成本','选了A，就放弃了B可能带来的好处。','把RM10,000放在活期户口赚不到什么，就错过了其他可能更好的用途。'],
@@ -492,6 +506,7 @@ MKT=MKT.concat([
 
 /* ---------- views ---------- */
 var LEVELS=[
+{id:'money',ico:'🪜',name:'钱的顺序',blurb:'应急金、EPF、钱放哪、平台怎么选',c:'mint'},
 {id:'vocab',ico:'📖',name:'小猪词汇铺',blurb:V.length+'个财经词，翻卡片加小测验',c:''},
 {id:'news',ico:'📰',name:'新闻侦探社',blurb:'这条新闻，股价会涨还是跌？',c:'sky'},
 {id:'analyst',ico:'🎯',name:'研究员报告室',blurb:'目标价、评级、止损怎么读',c:'sun'},
@@ -507,8 +522,13 @@ function starsHTML(n){var s='';for(var i=1;i<=3;i++)s+=i<=n?'★':'<span class="
 function bar(title,back){return '<div class="bar"><button class="btn alt small" id="back">← 返回</button><h2>'+title+'</h2></div>';}
 function wireBack(fn){var b=$('#back');if(b)b.onclick=fn||home;}
 
+var PATH=[['money','先把钱的顺序搞清楚：应急金、EPF、钱放哪里，是所有投资的起点。'],['vocab','学会基本词汇，后面的关卡才看得懂。'],['scam','先学会认出骗局，保护好你的钱。'],['loan','借贷和月供，是很多人最早遇到的大决定。'],['mind','认识大脑怎么骗你，比会选股更重要。'],['news','练习把新闻和股价连起来想。'],['market','认识马股和美股的性格差别。'],['analyst','学会读研究员报告，不盲目相信评级。'],['macro','看懂大环境，利率和央行怎么影响市场。'],['sim','综合练习：分散、不乱换，别被杂音带着走。'],['stock','最后挑战：先排雷，再分散，学会选公司。']];
+function nextStep(){
+  for(var i=0;i<PATH.length;i++){var id=PATH[i][0],t=TIER[id];if(!tierOpen(t)||mastered(id))continue;return {id:id,why:PATH[i][1]};}
+  return null;
+}
 var greet=['嗨！我是小钱猪，一起来学赚钱和管钱吧！','今天想先学哪一关？','记住：看懂世界怎么运转，比猜涨跌重要。','赚到的金币，可以去衣橱给我买新衣服哦！'];
-var RANKS=[[0,'见习小猪'],[100,'实习小猪'],[300,'财经学徒猪'],[600,'分析员猪'],[1000,'基金经理猪'],[1600,'投资大师猪'],[2500,'股神猪']];
+var RANKS=[[0,'见习小猪'],[100,'实习小猪'],[300,'财经学徒猪'],[600,'分析员猪'],[1000,'理财熟手猪'],[1600,'稳扎稳打猪'],[2500,'财商满分猪']];
 function rankInfo(){
   var x=S.xp||0,cur=RANKS[0],nx=null;
   for(var i=0;i<RANKS.length;i++){if(x>=RANKS[i][0]){cur=RANKS[i];nx=RANKS[i+1]||null;}}
@@ -597,7 +617,7 @@ function askName(after){
 }
 
 /* ---------- backup / restore ---------- */
-var SAVE_KEYS=['coins','xp','stars','learned','owned','equip','seen','wrong','openAll','name','plays','simBest','pid','sdiff'];
+var SAVE_KEYS=['chk','coins','xp','stars','learned','owned','equip','seen','wrong','openAll','name','plays','simBest','pid','sdiff'];
 function backupCode(){
   var o={v:1};SAVE_KEYS.forEach(function(k){o[k]=S[k];});
   return 'PIGSAVE1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
@@ -702,13 +722,13 @@ function playersView(){
   };
 }
 
-var TIER={vocab:0,news:0,loan:0,scam:0,mind:0,analyst:1,macro:1,market:1,sim:2,stock:2};
+var TIER={money:0,vocab:0,news:0,loan:0,scam:0,mind:0,analyst:1,macro:1,market:1,sim:2,stock:2};
 var TIERS=[{n:'🌱 新手村',d:'从这里开始'},{n:'🌿 进阶区',d:'新手村掌握3关后解锁'},{n:'🏆 挑战区',d:'进阶区掌握2关后解锁'}];
 function mastered(id){return (S.stars[id]||0)>=2;}
 function tierCount(t){return LEVELS.filter(function(l){return TIER[l.id]===t&&mastered(l.id);}).length;}
 function tierTotal(t){return LEVELS.filter(function(l){return TIER[l.id]===t;}).length;}
 function tierOpen(t){return !!S.openAll||t===0||(t===1&&tierCount(0)>=3)||(t===2&&tierCount(1)>=2);}
-function bankOf(id){return {news:NEWS,analyst:ANALYST,macro:MACRO,loan:LOAN,market:MKT,scam:SCAM,mind:MIND}[id];}
+function bankOf(id){return {money:MONEY,news:NEWS,analyst:ANALYST,macro:MACRO,loan:LOAN,market:MKT,scam:SCAM,mind:MIND}[id];}
 function qkey(l,q){if(q._k)return q._k;var b=bankOf(l.id);return b?l.id+':'+b.indexOf(q):null;}
 function makeVocabQ(v,key){
   var wrong=shuffle(V.filter(function(x){return x.t!==v.t;})).slice(0,3);
@@ -744,6 +764,9 @@ function home(){
   var h='<div class="top">'+pig('happy',92)+'<div class="bubble"><h1>小猪财商乐园</h1><div class="sub">'+greet[Math.floor(Math.random()*greet.length)]+'</div></div></div>';
   h+='<div class="stats"><span class="chip">🪙 '+S.coins+' 金币</span><span class="chip" style="background:var(--pinkS)">'+rk.name+'</span><span class="chip" style="background:var(--mintS)">已掌握 '+m+' / '+LEVELS.length+'</span></div>';
   h+='<div class="row" style="margin-bottom:8px"><div class="prog" role="progressbar" aria-label="距离下一个等级" aria-valuenow="'+Math.round(rk.pct)+'" aria-valuemax="100"><i style="width:'+rk.pct+'%"></i></div><span class="sub" style="font-size:.85rem">'+(rk.next?'再赚 '+(rk.next[0]-(S.xp||0))+' 金币升级为「'+rk.next[1]+'」':'已经是最高等级！')+'</span></div>';
+  var ns=nextStep();
+  if(ns){var nl=LEVELS.filter(function(x){return x.id===ns.id;})[0];h+='<div class="next"><span><b>👉 今天下一步：'+nl.ico+' '+nl.name+'</b><br><span class="sub" style="font-size:.9rem">'+ns.why+'</span></span><button class="btn small" id="nxt">出发</button></div>';}
+  else h+='<div class="next"><span><b>🎉 所有关卡都掌握了</b><br><span class="sub" style="font-size:.9rem">去小猪选股团换更高的难度，或回错题本把弱点补起来。</span></span></div>';
   if(nd>0)h+='<div class="notice"><span>📒 有 <b>'+nd+'</b> 道错题可以复习了。</span><button class="btn small" id="rv0">去复习</button></div>';
   for(var t=0;t<3;t++){
     var open=tierOpen(t);
@@ -762,6 +785,7 @@ function home(){
   app.innerHTML=h;
   var cards=app.querySelectorAll('button.lvcard');
   for(var i=0;i<cards.length;i++)cards[i].onclick=(function(c){return function(){openLevel(LEVELS[c.getAttribute('data-i')]);};})(cards[i]);
+  if($('#nxt'))$('#nxt').onclick=function(){openLevel(LEVELS.filter(function(x){return x.id===ns.id;})[0]);};
   $('#dict').onclick=dict;$('#shop').onclick=shop;$('#rv').onclick=function(){reviewLevel(false);};
   if($('#rv0'))$('#rv0').onclick=function(){reviewLevel(false);};
   $('#openall').onclick=function(){S.openAll=!S.openAll;save();home();};
@@ -985,37 +1009,141 @@ function stockLevel(l){
     list.forEach(function(c){res[c.id]=stockCalc(c,sc,sers[c.id],df);tot+=res[c.id].ret;});
     var idx=tot/list.length,port;
     if(picks.length){port=0;picks.forEach(function(id){port+=res[id].ret;});port/=picks.length;}else port=3;
-    var alpha=port-idx,st=(alpha>=df.s3&&picks.length>=2)?3:(alpha>=df.s2?2:1);
-    if(picks.length===1&&alpha>=df.s3)st=2;
+    var alpha=port-idx;
+    var nMine=list.filter(function(c){return MINES[c.id];}).length,hitMine=picks.filter(function(id){return MINES[id];}).length,swept=picks.length>0&&hitMine===0;
+    var secs0={};picks.forEach(function(id){var c0=list.filter(function(c){return c.id===id;})[0];secs0[c0.sec]=1;});
+    var okA=swept,okB=picks.length>=2&&Object.keys(secs0).length===picks.length,okC=alpha>=df.s2;
+    var st=1+(okA?1:0)+(okB?1:0);if(st>3)st=3;if(!okA&&okB&&okC)st=2;
     var gain=Math.round((15+st*10)*df.mult);
     var fin=Math.round(CAP*(1+port/100)),pl=S.plays=S.plays||{},p0=pl.stock||(pl.stock={p:0,c:0,t:0});
     p0.p++;p0.t++;if(alpha>=0)p0.c++;
     S.sdiff=S.sdiff||{};S.sdiff[diff]=Math.max(S.sdiff[diff]||0,st);S.stars.stock=Math.max(S.stars.stock||0,st);addCoins(gain);save();
-    var nMine=list.filter(function(c){return MINES[c.id];}).length,hitMine=picks.filter(function(id){return MINES[id];}).length,swept=picks.length>0&&hitMine===0;
-    if(swept){addCoins(10);save();}
     var rows=list.map(function(c){
       var r=res[c.id],on=picks.indexOf(c.id)>-1;
       return '<div class="mini" style="'+(on?'border-color:var(--mint)':'')+'"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>'+esc(c.n)+(on?' <span class="tag g">你买了</span>':'')+(MINES[c.id]?' <span class="tag y">⚠️ 地雷股</span>':'')+'</b><b class="'+(r.ret>=0?'up':'dn')+'">'+pct(r.ret)+'</b></div>'+(MINES[c.id]?'<div class="sub" style="font-size:.88rem"><b>地雷原因：</b>'+esc(MINES[c.id])+'</div>':'')+'<div class="sub" style="font-size:.88rem">'+esc(stockWhy(c,r,sc))+'</div></div>';
     }).join('');
     var tips=[];
-    tips.push(swept?'排雷成功！这一轮的'+nMine+'只地雷股你全部避开了，+10 金币。':(picks.length?'这一轮有 '+nMine+' 只地雷股，你买了其中 '+hitMine+' 只。地雷股有时候也会涨，但长期来看风险太大，先排除它们，再挑好的。':'这一轮有 '+nMine+' 只地雷股，记得下次先把它们排除。'));
+    tips.push(swept?'排雷成功！这一轮的'+nMine+'只地雷股你全部避开了，这是选股最重要的一步。':(picks.length?'这一轮有 '+nMine+' 只地雷股，你买了其中 '+hitMine+' 只。地雷股有时候也会涨，但长期来看风险太大，先排除它们，再挑好的。':'这一轮有 '+nMine+' 只地雷股，记得下次先把它们排除。'));
     if(!picks.length)tips.push('你选择了全部放定存。稳，但可能错过机会；定存的回报永远不会特别高。');
     if(picks.length===1)tips.push('只买了1只：赢了可能是运气，输了伤害也最大。分散到2到3只不同行业，波动会小很多。');
     if(picks.some(function(id){return list.filter(function(c){return c.id===id;})[0].sec==='hype';}))tips.push('你买了故事股。它像彩票，可能大赢也可能大输，不适合放大量资金。');
     var secs={};picks.forEach(function(id){var s=list.filter(function(c){return c.id===id;})[0].sec;secs[s]=(secs[s]||0)+1;});
     if(Object.keys(secs).some(function(k){return secs[k]>=2;}))tips.push('你的组合里有同一行业的股票，一起涨一起跌，分散效果有限。');
-    app.innerHTML=bar(l.ico+' 12个月后')+'<div class="card" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px">'+pig(alpha>=0?'happy':'sad',96)+'<h2>'+(picks.length?'你的组合':'定存')+' '+pct(port)+'</h2><div>RM'+CAP.toLocaleString('en-MY')+' → <b>RM'+fin.toLocaleString('en-MY')+'</b></div><div class="sub">这6间公司的平均是 '+pct(idx)+'；你'+(alpha>=0?'跑赢':'跑输')+'平均 '+Math.abs(alpha).toFixed(1)+' 个百分点</div>'+starsHTML(st)+'<div class="chip">'+df.ico+' '+df.n+'　+'+gain+' 金币</div></div>'+
+    app.innerHTML=bar(l.ico+' 12个月后')+'<div class="card" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px">'+pig(alpha>=0?'happy':'sad',96)+'<h2>'+(picks.length?'你的组合':'定存')+' '+pct(port)+'</h2><div>RM'+CAP.toLocaleString('en-MY')+' → <b>RM'+fin.toLocaleString('en-MY')+'</b></div><div class="sub">这6间公司的平均是 '+pct(idx)+'；这一轮你'+(alpha>=0?'跑赢':'跑输')+'平均 '+Math.abs(alpha).toFixed(1)+' 个百分点</div>'+starsHTML(st)+'<div class="chip">'+df.ico+' '+df.n+'　+'+gain+' 金币</div></div>'+
     '<div class="card lesson" style="margin-top:12px"><h3>这一年发生了什么</h3><b>'+esc(sc.n)+'</b><p style="margin:4px 0 0">'+esc(sc.ex)+'</p></div>'+
     '<div class="card lesson" style="margin-top:12px"><h3>每间公司的结果和原因</h3><div style="display:flex;flex-direction:column;gap:10px">'+rows+'</div></div>'+
     (tips.length?'<div class="note" style="margin-top:12px"><b>小猪提醒</b><br>'+tips.map(esc).join('<br>')+'</div>':'')+
-    '<p class="sub" style="font-size:.85rem">每一轮都有随机成分，所以一次赢或输都不代表你的功力。多玩几轮，看你的选股方法稳不稳。</p>'+
+    '<p class="sub" style="font-size:.85rem">每一轮都有随机成分，所以一次赢或输都不代表你的功力。星星看的是你的做法（避开地雷股、分散在不同行业），不是这一轮赚了多少：做法对但运气差，一样拿星；运气好但全押一只，拿不到三星。</p>'+
     '<div class="row" style="margin-top:8px"><button class="btn" id="again">再来一轮</button><button class="btn alt" id="chd">换难度</button><button class="btn alt" id="map">回地图</button></div>';
     wireBack();$('#again').onclick=newRound;$('#chd').onclick=pickDiff;$('#map').onclick=home;
   }
   intro();
 }
 
-function openLevel(l){window.scrollTo(0,0);setAt('lesson',l.id);({vocab:vocabLevel,news:newsLevel,analyst:analystLevel,macro:macroLevel,loan:loanLevel,market:marketLevel,scam:scamLevel,mind:mindLevel,sim:simLevel,stock:stockLevel})[l.id](l);}
+var MONEY=[
+{q:'「应急金」最适合放在哪里？',o:['全部买一只成长股，等它涨','放在随时能取出、不会大起大落的地方（例如储蓄户口、可随时取的货币市场基金）','借给朋友生意周转'],a:1,why:'应急金的任务是「急用时拿得出来、数字不缩水」，不是赚钱。所以看重的是流动性和稳定，不是回报。'},
+{q:'一个月必要开销是RM2,500（房租、吃饭、交通、保险、最低还款）。「6个月应急金」大约是多少？',o:['RM2,500','RM15,000','RM6,000'],a:1,why:'6个月×RM2,500＝RM15,000。算的是「必要开销」，不是薪水；想买的东西不算在里面。'},
+{q:'还没有应急金，却有朋友推荐「一只很有潜力的股票」。比较合理的顺序是？',o:['先把全部钱投进去，赚了再存应急金','先存起一小笔应急金，再用多出来的钱投资','先借钱投资，等赚了再还'],a:1,why:'没有应急金，一旦失业或生病，就可能被迫在股价低时卖掉。先打底，再投资。'},
+{q:'EPF（公积金）和应急金的关系，哪个说法最合理？',o:['EPF就是我的应急金，不用另外存','EPF主要是退休用的钱，提取有限制，不适合当应急金','EPF每天都能全额取出'],a:1,why:'EPF的设计目的是保障退休。部分户口在特定条件下可以提取，但规则会变，不能指望它当「随时能用」的应急金。'},
+{q:'EPF的缴款通常由谁出？',o:['只有雇主','只有员工','员工和雇主一起（比例以EPF官方公布为准）'],a:2,why:'一般情况下，员工和雇主都会按薪水的一定比例缴款，这是退休储蓄的基础。具体比例会因年龄、薪水而不同，以官方为准。'},
+{q:'自雇人士或没有雇主缴EPF的人，可以怎么存退休金？',o:['完全没办法','可以自己主动存入EPF（例如 i-Saraan 这类计划，政府在一定上限内会有额外贴补）','只能买彩票'],a:1,why:'没有雇主缴款，不代表不能存退休金。自己主动存入，加上政府的贴补（有上限、规则可能调整），是很划算的起点。'},
+{q:'银行定期存款（FD）和货币市场基金（MMF）最大的区别之一是？',o:['MMF是基金，回报会随市场变动；FD在期限内利率通常是固定的','两者完全一样','FD的回报一定比MMF高'],a:0,why:'FD在存期内利率通常是写明的；MMF的回报会浮动，也不是存款。两者都偏保守，但性质不同。'},
+{q:'PIDM存款保险，一般是在什么情况下保护你？',o:['股票亏钱时','成员银行倒闭时，在上限内保障你的存款','基金价格下跌时'],a:1,why:'PIDM保障的是成员银行的存款（有每位存款人的上限），不是投资亏损。基金、股票不在保障范围内。'},
+{q:'下面哪一项，通常「不是」有存款保险的保障？',o:['银行储蓄户口','银行定期存款','股票和基金的投资价值'],a:2,why:'投资有涨有跌，价值会变动，没有「保本」的保障。这也是为什么应急金不放在投资里。'},
+{q:'在券商开户买股票，小额交易时要特别留意什么？',o:['完全免费，不用看','买卖费用有最低收费时，小额交易的费用占比可能很高','券商会保证赚钱'],a:1,why:'有些收费有「最低收费」，买RM500的股票，费用占比就会很大。投资前要先看清楚费用，而不是只看涨跌。'},
+{q:'「智能理财平台」（Robo-advisor）通常是做什么的？',o:['保证你赚钱','按你的风险承受度，帮你配置一组基金并自动调整，通常收取管理费','替你还房贷'],a:1,why:'它省去自己挑基金的麻烦，但仍要看费用、持有什么、你能不能接受波动。'},
+{q:'选投资平台时，下面哪个考虑最重要？',o:['广告做得多不多','有没有牌照／受监管、费用是否清楚、最低投入你能不能接受','朋友说它很红'],a:1,why:'先看是否受监管（可以到证监会等官方网站查），再看费用和门槛。红不红不是依据。'},
+{q:'债券和股票最大的不同是？',o:['债券像「借钱给对方，对方付利息并到期还本」；股票是拥有公司的一小部分','债券一定比股票赚得多','没有区别'],a:0,why:'债券是借出去的钱，有利息和到期日（但发行人也可能出问题）；股票是股权，没有固定回报，涨跌更大。'},
+{q:'一般来说，市场利率上升时，已经发行的债券价格会？',o:['倾向下跌','一定上涨','完全不动'],a:0,why:'新债券利息更高，旧债券就没那么吸引，价格倾向下降。这是债券的「利率风险」。'},
+{q:'买一只ETF（交易所买卖基金）和买单一股票，比较接近的说法是？',o:['买ETF等于一次买了一篮子，分散度比单一股票高','ETF一定不会亏','ETF不能在交易所买卖'],a:0,why:'ETF追踪一个指数或一篮子资产，分散度通常较高，也像股票一样在交易所买卖。但它仍会随市场涨跌，可能亏。'},
+{q:'ETF和单位信托基金，常见的差别是？',o:['ETF在交易时间里像股票一样买卖；单位信托基金通常按每日净值计价，常有销售费','两者完全一样','单位信托基金不可能亏钱'],a:0,why:'买之前要比较：怎么买、什么时候成交、费用多少、追踪什么。'},
+{q:'下面哪一个，最适合「几个月内就要用」的钱？',o:['单一成长股','储蓄户口或短期定存','刚上市的故事股'],a:1,why:'越快要用的钱，越不该放在会大起大落的地方。'},
+{q:'有人说「定存很安全，所以放一辈子也行」，哪里要小心？',o:['没什么要小心的','长期来看，通货膨胀可能吃掉购买力，所以长期的钱要考虑不同的资产','定存会突然消失'],a:1,why:'安全不等于保值。短期的钱求稳，长期的钱需要考虑通胀，并在能接受的风险内分散。'},
+{q:'一个比较合理的「先后顺序」是？',o:['先投资，再看有没有应急金','存应急金 → 还掉高利率债务（例如信用卡）→ 再开始定期定额投资长期的钱','先买最热门的股票'],a:1,why:'高利率债务的利息往往比你投资可能赚到的更高，所以先处理它；应急金让你不必在低点卖出。'},
+{q:'一个平台宣传「保证每月回报8%，零风险」。正确的反应是？',o:['马上投入，错过就没了','当成红旗：先查牌照、不要被压力催促，把「保证高回报、零风险」当成警讯','叫朋友一起投'],a:1,why:'正常投资没有「保证高回报又零风险」。遇到这种话，先停下来查证，并回到防骗雷达那一关复习红旗信号。'}
+];
+
+var TERMX={EPF:'公积金',KWSP:'公积金',ETF:'交易所买卖基金',MMF:'货币市场基金',FD:'定期存款',MGS:'马来西亚政府债券',PRS:'私人退休计划',ASB:'国民投资(ASB)',PIDM:'存款保险(PIDM)'};
+var TERMS=null,QACTIVE=false,ASSIST=false;
+function termList(){
+  if(TERMS)return TERMS;var m={};
+  V.forEach(function(v,i){
+    var parts=String(v.z).replace(/\([^)]*\)/g,'').split(' / ');
+    parts.forEach(function(p){p=p.trim();if(p.length>=2&&p.length<=8&&!/[0-9%]/.test(p))m[p]=i;});
+  });
+  Object.keys(TERMX).forEach(function(k){var t=V.filter(function(v){return v.z===TERMX[k];})[0];if(t)m[k]=V.indexOf(t);});
+  var skip={'手':1,'今年':1,'市场':1,'股市':1,'银行':1,'本金':0};
+  TERMS=Object.keys(m).filter(function(k){return !skip[k];}).sort(function(a,b){return b.length-a.length;}).map(function(k){return [k,m[k]];});
+  return TERMS;
+}
+function termify(root){
+  if(!root)return;var T=termList(),used={};
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null,false),nodes=[],n;
+  while((n=w.nextNode())){
+    var p=n.parentNode;if(!p||/^(BUTTON|H1|H2|H3|SUMMARY|SCRIPT|STYLE|INPUT|LABEL)$/.test(p.nodeName)||(p.classList&&p.classList.contains('term')))continue;
+    if(p.closest&&p.closest('button,.opts,.tpop'))continue;nodes.push(n);
+  }
+  nodes.forEach(function(n){
+    var txt=n.nodeValue,hits=[];
+    T.forEach(function(t){
+      if(used[t[1]])return;var i=txt.indexOf(t[0]);if(i<0)return;
+      for(var j=0;j<hits.length;j++){if(i<hits[j].e&&i+t[0].length>hits[j].s)return;}
+      hits.push({s:i,e:i+t[0].length,k:t[1],w:t[0]});used[t[1]]=1;
+    });
+    if(!hits.length)return;hits.sort(function(a,b){return a.s-b.s;});
+    var fr=document.createDocumentFragment(),pos=0;
+    hits.forEach(function(h){
+      if(h.s>pos)fr.appendChild(document.createTextNode(txt.slice(pos,h.s)));
+      var sp=document.createElement('span');sp.className='term';sp.setAttribute('role','button');sp.tabIndex=0;sp.setAttribute('data-k',h.k);sp.textContent=txt.slice(h.s,h.e);fr.appendChild(sp);pos=h.e;
+    });
+    if(pos<txt.length)fr.appendChild(document.createTextNode(txt.slice(pos)));
+    n.parentNode.replaceChild(fr,n);
+  });
+}
+function termPop(k){
+  var v=V[k];if(!v)return;if(QACTIVE)ASSIST=true;
+  var o=document.getElementById('tpop');if(o)o.parentNode.removeChild(o);
+  var d=document.createElement('div');d.id='tpop';d.className='tpop';
+  d.innerHTML='<div class="card" style="gap:6px"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>'+esc(v.z)+' <span class="sub">'+esc(v.t)+'</span></b><button class="btn alt small" id="tpx">关闭</button></div><div>'+esc(v.d)+'</div><div class="sub" style="font-size:.9rem">例子：'+esc(v.e)+'</div>'+(QACTIVE?'<div class="sub" style="font-size:.8rem">看过解释的题，和用提示一样，不计入答对率。</div>':'')+'</div>';
+  document.body.appendChild(d);document.getElementById('tpx').onclick=function(){d.parentNode.removeChild(d);};
+}
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.term');if(t)termPop(+t.getAttribute('data-k'));});
+document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('term')){e.preventDefault();termPop(+e.target.getAttribute('data-k'));}});
+
+function moneyLevel(l){
+  var CH=[['e1','我算过自己一个月的必要开销（房租、吃饭、交通、保险、最低还款）'],['e2','我知道「6个月应急金」大概是多少钱'],['e3','我的应急金（或目标）放在随时能取、不大起大落的地方'],['e4','我知道自己的EPF大概有多少，也知道它主要是退休用的'],['e5','我有高利率债务（例如信用卡），已经有还款计划'],['e6','我选平台前，会先查牌照／监管、费用和最低投入']];
+  S.chk=S.chk||{};
+  var html='<h3>钱的顺序：先打底，再投资</h3><p>很多人一开始就问「买什么会涨」，但真实生活里，<b>顺序比选股更重要</b>。</p>'+
+  '<div class="mini"><h3>第1步：应急金（先存，不是用来赚钱）</h3><p class="sub" style="margin:0">目标：<b>6个月的必要开销</b>。必要开销＝房租／房贷、吃饭、交通、保险、最低还款；想买的东西不算。例如每月必要开销RM2,500，目标就是RM15,000。没有一次存满也没关系，先存1个月，再3个月，慢慢到6个月。放哪里：要<b>随时取得出、数字不会缩水</b>，例如储蓄户口、可随时取的货币市场基金。不要放进股票。</p></div>'+
+  '<div class="mini"><h3>第2步：EPF是退休金，不是应急金</h3><p class="sub" style="margin:0">EPF（公积金）靠员工和雇主每月缴款，现在分成不同户口，主要目的是保障退休；提取有条件、规则也会调整。没有雇主缴款的人（自雇、接案），可以考虑自己主动存入（例如 i-Saraan，政府在上限内有贴补）。请把它当成「别人帮你锁起来的长期钱」，不要算进应急金里。具体比例和规则，以EPF官方为准。</p></div>'+
+  '<div class="mini"><h3>第3步：先还高利率债务</h3><p class="sub" style="margin:0">信用卡的利息通常很高，比大多数投资可能赚到的更高。有这类债务，先有计划地还掉，再把钱投到长期的地方。</p></div>'+
+  '<h3 style="margin-top:14px">钱放哪里？（按「什么时候要用」来选）</h3><div class="tbl"><table><thead><tr><th>用途</th><th>适合的地方</th><th>要留意</th></tr></thead><tbody>'+
+  '<tr><td>随时可能要用（应急金）</td><td>储蓄户口、可随时取的货币市场基金</td><td>银行存款有PIDM保障（有上限）；基金没有，回报也会浮动</td></tr>'+
+  '<tr><td>1到3年内要用</td><td>定期存款、短期的稳健选择</td><td>提早取出可能损失利息；利率会变</td></tr>'+
+  '<tr><td>5年以上的长期钱</td><td>分散的基金／ETF、退休计划（例如PRS，有税务减免，规则以官方为准）</td><td>会涨也会跌，要能忍受波动</td></tr>'+
+  '</tbody></table></div>'+
+  '<h3 style="margin-top:14px">投资平台有哪几种？</h3><div class="tbl"><table><thead><tr><th>类型</th><th>怎么运作</th><th>适合</th><th>要留意</th></tr></thead><tbody>'+
+  '<tr><td>券商</td><td>自己开户，自己买卖股票、ETF</td><td>想自己研究、愿意学习的人</td><td>佣金和最低收费，小额交易费用占比高</td></tr>'+
+  '<tr><td>智能理财平台</td><td>回答问卷，平台配置并调整基金组合</td><td>不想自己挑基金的人</td><td>管理费、最低投入、底下持有什么</td></tr>'+
+  '<tr><td>基金公司／代理／网上平台</td><td>买单位信托基金，按每日净值计价</td><td>想要专业基金经理管理的人</td><td>销售费和管理费，比较不同基金</td></tr>'+
+  '<tr><td>银行</td><td>存款、定存，也有代售基金</td><td>稳健、短期的钱</td><td>回报通常较低；买基金不是存款</td></tr>'+
+  '</tbody></table></div><p class="sub">平台、收费和最低投入会变，这里只教你怎么比较，请以各平台官方资料为准。</p>'+
+  '<h3 style="margin-top:14px">债券、股票、ETF，差在哪？</h3><div class="tbl"><table><thead><tr><th></th><th>债券</th><th>股票</th><th>ETF</th></tr></thead><tbody>'+
+  '<tr><td>是什么</td><td>借钱给政府／公司，对方付利息、到期还本</td><td>拥有公司的一小部分</td><td>一篮子资产，像股票一样在交易所买卖</td></tr>'+
+  '<tr><td>回报来源</td><td>利息＋价格变动</td><td>股息＋价格变动</td><td>篮子里资产的回报，扣掉费用</td></tr>'+
+  '<tr><td>波动</td><td>通常较小，但利率上升时价格会下跌</td><td>较大</td><td>看追踪什么，通常比单一股票分散</td></tr>'+
+  '<tr><td>主要风险</td><td>利率风险、发行人违约</td><td>公司业绩、情绪</td><td>市场风险（仍会亏）</td></tr>'+
+  '</tbody></table></div>'+
+  '<div class="tip"><b>小结：</b>应急金放稳的地方 → 高利率债务先还 → 长期的钱再用分散的方式慢慢投。这不是投资建议，是帮你问对问题的顺序。</div>'+
+  '<h3 style="margin-top:14px">我的第一步清单（勾一勾）</h3><div id="chk"></div>';
+  lessonLevel(l,html,function(){
+    var box=$('#chk');box.innerHTML=CH.map(function(c){return '<label class="chk"><input type="checkbox" data-c="'+c[0]+'"'+(S.chk[c[0]]?' checked':'')+'><span>'+c[1]+'</span></label>';}).join('');
+    var is=box.querySelectorAll('input');for(var i=0;i<is.length;i++)is[i].onchange=function(){if(this.checked)S.chk[this.getAttribute('data-c')]=1;else delete S.chk[this.getAttribute('data-c')];save();};
+    termify(app.querySelector('.lesson'));
+  },MONEY);
+}
+
+function openLevel(l){window.scrollTo(0,0);setAt('lesson',l.id);({money:moneyLevel,vocab:vocabLevel,news:newsLevel,analyst:analystLevel,macro:macroLevel,loan:loanLevel,market:marketLevel,scam:scamLevel,mind:mindLevel,sim:simLevel,stock:stockLevel})[l.id](l);}
 function lessonLevel(l,html,init,qs){
   app.innerHTML=bar(l.ico+' '+l.name)+'<section class="card lesson">'+html+'</section><div class="row"><button class="btn" id="go">开始挑战 →</button></div>';
   wireBack();$('#go').onclick=function(){runQuiz(l,qs);};
@@ -1028,10 +1156,12 @@ function runQuiz(l,qs,intro){
   qs=shuffle(qs).slice(0,10);var i=0,ok=0;S.plays=S.plays||{};var pl=S.plays[l.id]||(S.plays[l.id]={p:0,c:0,t:0});pl.p++;
   function show(){
     setAt('quiz',l.id,i+1,qs.length);
-    var q=qs[i],hinted=false;var opts=q.o.map(function(t,k){return {t:t,k:k};});if(!q.fix)opts=shuffle(opts);
+    var q=qs[i],hinted=false;QACTIVE=true;ASSIST=false;var opts=q.o.map(function(t,k){return {t:t,k:k};});if(!q.fix)opts=shuffle(opts);
     app.innerHTML=bar(l.ico+' '+l.name)+'<div class="qbox"><div class="qhead">'+pig('think',64)+'<div class="prog"><i style="width:'+(i/qs.length*100)+'%"></i></div><span class="sub">'+(i+1)+'/'+qs.length+'</span></div>'+
       '<div class="qtext">'+q.q+'</div><div class="opts">'+opts.map(function(o,n){return '<button class="opt" data-k="'+o.k+'">'+o.t+'</button>';}).join('')+'</div>'+(q.o.length>2?'<div class="row" style="margin-top:10px"><button class="btn alt small" id="hint"'+(S.coins<HINT_COST?' disabled style="opacity:.5"':'')+'>💡 提示（-'+HINT_COST+' 金币，排除一个错的）</button><span class="sub" id="hintm"></span></div>':'')+'<div id="fb"></div></div>';
     wireBack();
+    var noT=(l.id==='vocab'||(q._k&&String(q._k).indexOf('vocab:')===0));
+    if(!noT)termify(app.querySelector('.qtext'));
     var bs=app.querySelectorAll('.opt');
     if($('#hint'))$('#hint').onclick=function(){
       if(hinted||S.coins<HINT_COST)return;
@@ -1048,15 +1178,17 @@ function runQuiz(l,qs,intro){
       if($('#hint'))$('#hint').disabled=true;
       if(!right)this.className='opt no';
       if(right){ok++;addCoins(10);}
-      pl.t++;if(right&&!hinted)pl.c++;
+      var used=hinted||ASSIST;QACTIVE=false;
+      pl.t++;if(right&&!used)pl.c++;
       var key=qkey(l,q),added=false;
       if(key){
-        if(right&&!hinted){var w0=S.wrong[key];if(w0&&Date.now()>=(w0.due||0)){w0.s=(w0.s||0)+1;if(w0.s>=2)delete S.wrong[key];else w0.due=Date.now()+12*3600*1000;}}
+        if(right&&!used){var w0=S.wrong[key];if(w0&&Date.now()>=(w0.due||0)){w0.s=(w0.s||0)+1;if(w0.s>=2)delete S.wrong[key];else w0.due=Date.now()+12*3600*1000;}}
         else{S.wrong[key]={s:0,due:Date.now()};added=true;}
         save();
       }
       app.querySelector('.qhead svg').outerHTML=pig(right?'happy':'sad',64);
-      $('#fb').innerHTML='<div class="fb '+(right?'ok':'no')+'"><b>'+(right?'答对了！+10 金币'+(hinted?'（用了提示）':''):'差一点！已记入错题本')+'</b><br>'+q.why+'</div><div class="row" style="margin-top:12px"><button class="btn" id="nx">'+(i+1<qs.length?'下一题 →':'看结果')+'</button></div>';
+      $('#fb').innerHTML='<div class="fb '+(right?'ok':'no')+'"><b>'+(right?'答对了！+10 金币'+(used?'（用了提示或解释）':''):'差一点！已记入错题本')+'</b><br>'+q.why+'</div><div class="row" style="margin-top:12px"><button class="btn" id="nx">'+(i+1<qs.length?'下一题 →':'看结果')+'</button></div>';
+      if(!noT)termify($('#fb'));
       $('#nx').onclick=function(){i++;if(i<qs.length)show();else finish();};
     };
   }
@@ -1395,11 +1527,11 @@ function simLevel(l){
     var pr=0;for(i=0;i<N;i++)pr+=n[i]*rets[i];
     var before=val;val=val*(1+pr/100)-fee;base=base*(1+e.r[0]/100);hist.push(val);
     var net=(val/before-1)*100;if(net<worst)worst=net;
-    var good=net>=0;if(good)addCoins(3);
+    var spread=Math.max.apply(null,n)<=0.6,good=net>=0;if(spread)addCoins(3);
     app.innerHTML=bar(l.ico+' '+l.name)+'<div class="card lesson"><div class="qhead">'+pig(good?'happy':'sad',72)+'<div><b>'+e.h+'</b></div></div>'+
       (surprise?'<div class="note"><b>⚠️ 意外：</b>这一季市场的反应，和大多数人的预期相反。投资里常有这种时候，所以才需要分散。</div>':'')+
       '<div class="chips">'+ASSET.map(function(a,k){return '<span class="rc '+(rets[k]>=0?'up':'dn')+'">'+a[0]+' '+pct(rets[k])+'</span>';}).join('')+'</div>'+
-      '<div class="fb '+(good?'ok':'no')+'"><b>你的组合这一季 '+pct(net)+'</b>（'+rm(before)+' → '+rm(val)+'）'+(fee>0?'，其中换仓成本 '+rm(fee):'')+(good?'，+3 金币':'')+'<br>'+(surprise?'（下面的解释，是市场「照剧本走」时的正常反应。）<br>':'')+e.why+'</div>'+
+      '<div class="fb '+(good?'ok':'no')+'"><b>你的组合这一季 '+pct(net)+'</b>（'+rm(before)+' → '+rm(val)+'）'+(fee>0?'，其中换仓成本 '+rm(fee):'')+(spread?'，分散得好 +3 金币':'')+'<br>'+(surprise?'（下面的解释，是市场「照剧本走」时的正常反应。）<br>':'')+e.why+'</div>'+
       '<div class="tip"><b>📊 这一季真正的依据是：</b>'+e.clue+'<br>💬 路边消息只是气氛，听起来有道理，却没有证据，不该拿来下注。</div>'+
       '<div class="row"><button class="btn" id="nx">'+(r+1<pool.length?'下一季 →':'看总结')+'</button></div></div>';
     wireBack(home);
@@ -1407,15 +1539,15 @@ function simLevel(l){
   }
   function end(){
     var ret=(val/10000-1)*100,beat=val>base,avgMax=maxw.reduce(function(a,b){return a+b;},0)/maxw.length;
-    var st=(beat&&worst>-10&&avgMax<=0.55)?3:(beat?2:1);
+    var st=(beat&&worst>-10&&avgMax<=0.55)?3:(avgMax<=0.7?2:1);
     S.stars[l.id]=Math.max(S.stars[l.id]||0,st);addCoins(30);if(!S.simBest||ret>S.simBest.ret)S.simBest={ret:ret,final:val};
-    var title=ret>15?'投资大师猪':(ret>5?'稳健小富猪':(ret>=0?'平安小猪':'学费小猪'));
+    var title=avgMax<=0.55?'分散小能手':(avgMax<=0.7?'慢慢学会分散':'下次试试分散点');
     var mn=Math.min.apply(null,hist),mx=Math.max.apply(null,hist),sp=(mx-mn)||1;
     var pts=hist.map(function(v,i){return (10+i*(280/(hist.length-1))).toFixed(1)+','+(70-(v-mn)/sp*55).toFixed(1);}).join(' ');
     app.innerHTML=bar('📈 投资总结')+'<div class="card lesson" style="align-items:center;text-align:center">'+pig(ret>=0?'wow':'sad',110)+'<h2>'+title+'</h2>'+starsHTML(st)+
       '<div class="res" style="width:100%"><div><small>最终资产</small><b>'+rm(val)+'</b></div><div><small>总回报</small><b>'+pct(ret)+'</b></div><div><small>只放定存会有</small><b>'+rm(base)+'</b></div><div><small>付出的换仓成本</small><b>'+rm(fees)+'</b></div></div>'+
       '<svg viewBox="0 0 300 80" width="100%" height="80" role="img" aria-label="资产变化折线" style="max-width:420px"><polyline points="'+pts+'" fill="none" stroke="var(--pink)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>'+
-      '<div class="tip" style="text-align:left">你的组合'+(beat?'跑赢了':'输给了')+'定存。最差的一季是 '+pct(worst)+'，平均把 '+(avgMax*100).toFixed(0)+'% 放在最大的一项，遇到 '+sur+' 次市场「不照剧本走」。三星需要同时做到：跑赢定存、没有一季亏超过10%、平均最大一项不超过55%。重点不是每次都猜对，而是<b>分得开、不乱换、先分辨线索和噪音</b>。获得30金币！</div>'+
+      '<div class="tip" style="text-align:left">你的组合'+(beat?'跑赢了':'输给了')+'定存。最差的一季是 '+pct(worst)+'，平均把 '+(avgMax*100).toFixed(0)+'% 放在最大的一项，遇到 '+sur+' 次市场「不照剧本走」。星星规则：两星＝平均最大一项不超过70%（分得开）；三星＝分得开（不超过55%）、没有一季亏超过10%，而且最后要跑赢只放定存。分散是基本功，跑赢定存才算真的有判断；但运气也有份，所以重点不是每次都猜对，而是<b>分得开、不乱换、先分辨线索和噪音</b>。获得30金币！</div>'+
       '<div class="row" style="justify-content:center"><button class="btn" id="again">再玩一次(100个情境，不重复出现)</button><button class="btn alt" id="map">回地图</button></div></div>';
     wireBack(home);$('#again').onclick=function(){simLevel(l);};$('#map').onclick=home;
   }
