@@ -547,11 +547,65 @@ function shareText(){
 }
 function askName(after){
   var must=!!REPORT_URL&&!S.name;
-  app.innerHTML=(must?'<div class="top">'+pig('happy',92)+'<div class="bubble"><h1>欢迎来到小猪财商乐园</h1></div></div>':bar('✏️ 你的名字'))+'<div class="card lesson"><p>'+(must?'先给你的角色取一个名字吧！游戏主人会用这个名字看到你玩到哪里。':'输入你的名字，朋友才知道这是谁的进度。')+'</p><input type="search" id="nm" maxlength="20" placeholder="例如：小明" aria-label="你的名字" value="'+esc(S.name||'')+'"><p class="sub" style="font-size:.9rem">只会分享：名字、你玩到哪一关、各关的答对率、金币和等级。不会分享其他任何信息。</p><div class="row"><button class="btn" id="nmok">'+(must?'开始玩':'保存')+'</button>'+(must?'':'<button class="btn alt" id="nmno">先不要</button>')+'</div></div>';
+  app.innerHTML=(must?'<div class="top">'+pig('happy',92)+'<div class="bubble"><h1>欢迎来到小猪财商乐园</h1></div></div>':bar('✏️ 你的名字'))+'<div class="card lesson"><p>'+(must?'先给你的角色取一个名字吧！游戏主人会用这个名字看到你玩到哪里。':'输入你的名字，朋友才知道这是谁的进度。')+'</p><input type="search" id="nm" maxlength="20" placeholder="例如：小明" aria-label="你的名字" value="'+esc(S.name||'')+'"><p class="sub" style="font-size:.9rem">只会分享：名字、你玩到哪一关、各关的答对率、金币和等级。不会分享其他任何信息。</p><div class="row"><button class="btn" id="nmok">'+(must?'开始玩':'保存')+'</button>'+(must?'<button class="btn alt" id="rstart">我玩过了，恢复进度</button>':'<button class="btn alt" id="nmno">先不要</button>')+'</div></div>';
   if(!must)wireBack();
   $('#nmok').onclick=function(){var v=$('#nm').value.trim();if(!v){$('#nm').focus();return;}S.name=v.slice(0,20);S.noShare=false;S.nameAsked=1;save();scheduleSync();after?after():home();};
   if($('#nmno'))$('#nmno').onclick=function(){S.nameAsked=1;S.noShare=true;save();home();};
-  if(must)$('#nm').focus();
+  if(must){$('#nm').focus();$('#rstart').onclick=restoreStart;}
+}
+
+/* ---------- backup / restore ---------- */
+var SAVE_KEYS=['coins','xp','stars','learned','owned','equip','seen','wrong','openAll','name','plays','simBest','pid'];
+function backupCode(){
+  var o={v:1};SAVE_KEYS.forEach(function(k){o[k]=S[k];});
+  return 'PIGSAVE1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+}
+function parseBackup(text){
+  var m=/PIGSAVE1:([A-Za-z0-9+\/=]+)/.exec(String(text||'').replace(/\s+/g,''));
+  if(!m)return {err:'找不到备份码。请把整段文字（从 PIGSAVE1 开始）完整贴上来。'};
+  var d;try{d=JSON.parse(decodeURIComponent(escape(atob(m[1]))));}catch(e){return {err:'备份码不完整，可能少复制了一段。请整段重新复制。'};}
+  if(!d||typeof d!=='object'||d.v!==1||typeof d.coins!=='number')return {err:'看不懂这份备份码。'};
+  return {d:d};
+}
+function applyBackup(d){
+  function obj(x){return (x&&typeof x==='object'&&!Array.isArray(x))?x:{};}
+  S.coins=Math.max(0,Number(d.coins)||0);S.xp=Math.max(0,Number(d.xp)||S.coins);
+  S.stars=obj(d.stars);S.learned=obj(d.learned);S.owned=obj(d.owned);S.equip=obj(d.equip);S.seen=obj(d.seen);S.wrong=obj(d.wrong);S.plays=obj(d.plays);
+  S.openAll=!!d.openAll;S.simBest=(d.simBest&&typeof d.simBest==='object')?d.simBest:null;
+  S.name=String(d.name||'').slice(0,20);
+  if(typeof d.pid==='string'&&/^[A-Za-z0-9]{6,40}$/.test(d.pid))S.pid=d.pid;
+  S.nameAsked=1;S.noShare=false;S.at=null;save();
+  CLOUD.last='';
+}
+function backupView(){
+  setAt('other');
+  var code=backupCode();
+  app.innerHTML=bar('💾 备份 / 恢复进度')+
+  '<div class="card lesson"><h3>① 备份我的进度</h3><p>换手机、换浏览器或清除浏览器数据前，请先复制这段备份码，存到 WhatsApp「给自己发消息」或手机备忘录里。</p><textarea id="bk" readonly rows="4" style="width:100%;border:2px solid var(--line);border-radius:14px;padding:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:.8rem"></textarea><div class="row"><button class="btn" id="bkcp">复制备份码</button><span class="sub" id="bkm"></span></div></div>'+
+  '<div class="card lesson" style="margin-top:14px"><h3>② 从备份恢复</h3><p>在新设备上，把之前存的备份码贴在这里。注意：会用备份覆盖这台设备现在的进度。</p><textarea id="rs" rows="4" placeholder="把备份码贴在这里" style="width:100%;border:2px solid var(--line);border-radius:14px;padding:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:.8rem"></textarea><div class="row"><button class="btn" id="rsgo">恢复进度</button><span class="sub" id="rsm"></span></div></div>';
+  wireBack();$('#bk').value=code;
+  $('#bkcp').onclick=function(){
+    var ta=$('#bk');ta.select();
+    try{navigator.clipboard.writeText(code).then(function(){$('#bkm').textContent='已复制！';},function(){$('#bkm').textContent='请手动全选复制';});}catch(e){$('#bkm').textContent='请手动全选复制';}
+  };
+  wireRestore($('#rsgo'),$('#rs'),$('#rsm'));
+}
+function wireRestore(btn,ta,msg){
+  var armed=false;
+  btn.onclick=function(){
+    var r=parseBackup(ta.value);
+    if(r.err){msg.textContent=r.err;armed=false;btn.textContent='恢复进度';return;}
+    var has=(S.coins||0)>0||Object.keys(S.stars||{}).length>0;
+    if(has&&!armed){armed=true;btn.textContent='确定覆盖并恢复';msg.textContent='这台设备现在有 '+S.coins+' 金币的进度，恢复后会被覆盖。再按一次确认。';return;}
+    applyBackup(r.d);
+    if(REPORT_URL)setTimeout(pushNow,300);
+    home();
+  };
+}
+function restoreStart(){
+  app.innerHTML='<div class="top">'+pig('think',92)+'<div class="bubble"><h1>恢复进度</h1></div></div><div class="card lesson"><p>把之前备份的备份码贴在这里，金币、星星、错题本和小猪的衣服都会回来。</p><textarea id="rs" rows="5" placeholder="把备份码贴在这里" style="width:100%;border:2px solid var(--line);border-radius:14px;padding:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:.8rem"></textarea><div class="row"><button class="btn" id="rsgo">恢复进度</button><button class="btn alt" id="rsback">← 返回</button></div><p class="sub" id="rsm"></p></div>';
+  wireRestore($('#rsgo'),$('#rs'),$('#rsm'));
+  $('#rsback').onclick=function(){askName(function(){home();pushNow();});};
 }
 function shareView(){
   if(!S.name){askName(shareView);return;}
@@ -659,7 +713,7 @@ function home(){
   }
   h+='<div class="row" style="margin-top:22px"><button class="btn" id="shop">🛍️ 小猪衣橱</button><button class="btn alt" id="rv">📒 错题本'+(nw?' ('+nw+')':'')+'</button><button class="btn alt" id="dict">📚 小猪字典</button></div>';
   if(!S.name&&!S.nameAsked)h+='<div class="notice" style="margin-top:14px"><span>👋 想让朋友看到你玩到哪里吗？先告诉我你的名字。</span><button class="btn small" id="nm0">好</button></div>';
-  h+='<div class="row" style="margin-top:12px"><button class="btn alt small" id="sharebtn">📨 发送进度给朋友</button>'+(CLOUD.owner?'<button class="btn small" id="plr">👀 玩家进度</button>':'')+'</div>';
+  h+='<div class="row" style="margin-top:12px"><button class="btn alt small" id="sharebtn">📨 发送进度给朋友</button><button class="btn alt small" id="bkbtn">💾 备份 / 恢复进度</button>'+(CLOUD.owner?'<button class="btn small" id="plr">👀 玩家进度</button>':'')+'</div>';
   h+='<p class="sub" style="font-size:.85rem;margin:8px 0 0">'+(S.name?('你好，'+esc(S.name)+'。'):'')+((CLOUD.ok||REPORT_URL)&&S.name&&!S.noShare?'你的进度会自动同步给这个游戏的主人。':'进度只存在这台设备上；想让朋友看到，请按「发送进度给朋友」。')+'</p>';
   h+='<div class="row" style="margin-top:12px"><button class="btn alt small" id="openall">'+(S.openAll?'🔒 恢复循序渐进':'🔓 我有基础，解锁全部关卡')+'</button></div>';
   h+='<p class="foot">这是学习用的游戏，数字和例子用来帮助理解，不是投资建议。真正的利率、税务和规定会变，实际请以银行、券商和官方公告为准。内容最后核对于2026年12月。</p>';
@@ -669,7 +723,7 @@ function home(){
   $('#dict').onclick=dict;$('#shop').onclick=shop;$('#rv').onclick=function(){reviewLevel(false);};
   if($('#rv0'))$('#rv0').onclick=function(){reviewLevel(false);};
   $('#openall').onclick=function(){S.openAll=!S.openAll;save();home();};
-  $('#sharebtn').onclick=shareView;
+  $('#sharebtn').onclick=shareView;$('#bkbtn').onclick=backupView;
   if($('#nm0'))$('#nm0').onclick=function(){askName();};
   if($('#plr'))$('#plr').onclick=playersView;
   window.scrollTo(0,0);
