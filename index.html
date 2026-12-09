@@ -167,9 +167,9 @@ input[type=search]{width:100%;padding:10px 14px;border-radius:99px;border:2px so
 (function(){
 "use strict";
 var app=document.getElementById('app');
-var S={coins:0,xp:0,stars:{},learned:{},owned:{},equip:{},seen:{},wrong:{},openAll:false,name:'',nameAsked:0,noShare:false,plays:{},at:null,simBest:null,pid:''};
+var S={coins:0,xp:0,stars:{},learned:{},owned:{},equip:{},seen:{},wrong:{},openAll:false,name:'',nameAsked:0,noShare:false,plays:{},at:null,simBest:null,pid:'',sdiff:{}};
 var REPORT_URL='https://script.google.com/macros/s/AKfycbxWDDSlEXtNqqoQMImSLGrD5XGpGYM5ibSs21WT8Xs0Z-VBumy-HxsDQWt3E6gpexrNIw/exec';
-try{var raw=localStorage.getItem('pigfin1');if(raw){var o=JSON.parse(raw);S.coins=o.coins||0;S.stars=o.stars||{};S.learned=o.learned||{};S.xp=o.xp||o.coins||0;S.owned=o.owned||{};S.equip=o.equip||{};S.seen=o.seen||{};S.wrong=o.wrong||{};S.openAll=!!o.openAll;S.name=o.name||'';S.nameAsked=o.nameAsked||0;S.noShare=!!o.noShare;S.plays=o.plays||{};S.at=o.at||null;S.simBest=o.simBest||null;S.pid=o.pid||'';}}catch(e){}
+try{var raw=localStorage.getItem('pigfin1');if(raw){var o=JSON.parse(raw);S.coins=o.coins||0;S.stars=o.stars||{};S.learned=o.learned||{};S.xp=o.xp||o.coins||0;S.owned=o.owned||{};S.equip=o.equip||{};S.seen=o.seen||{};S.wrong=o.wrong||{};S.openAll=!!o.openAll;S.name=o.name||'';S.nameAsked=o.nameAsked||0;S.noShare=!!o.noShare;S.plays=o.plays||{};S.at=o.at||null;S.simBest=o.simBest||null;S.pid=o.pid||'';S.sdiff=o.sdiff||{};}}catch(e){}
 if(!S.pid){S.pid='p'+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);try{localStorage.setItem('pigfin1',JSON.stringify(S));}catch(e){}}
 function save(){try{localStorage.setItem('pigfin1',JSON.stringify(S));}catch(e){}}
 function $(s){return document.querySelector(s);}
@@ -500,8 +500,8 @@ var LEVELS=[
 {id:'market',ico:'🌏',name:'马股 vs 美股',blurb:'两个市场的性格和差别',c:'sky'},
 {id:'scam',ico:'🚨',name:'防骗雷达',blurb:'投资骗局的红旗信号，大马版',c:'mint'},
 {id:'mind',ico:'🧠',name:'情绪陷阱',blurb:'怕错过、恐慌、贪心，大脑怎么骗你',c:''},
-{id:'sim',ico:'📈',name:'小猪投资团',blurb:'100个情境，有噪音、有换仓成本、有意外',c:'sun'},
-{id:'stock',ico:'🔍',name:'小猪选股团',blurb:'看财报、走势和新闻，自己挑个股',c:'lav'}
+{id:'sim',ico:'📈',name:'小猪投资团',blurb:'100个情境，有路边杂音、有换仓成本、有意外',c:'sun'},
+{id:'stock',ico:'🔍',name:'小猪选股团',blurb:'24间公司随机抽，分初阶/中阶/高阶',c:'lav'}
 ];
 function starsHTML(n){var s='';for(var i=1;i<=3;i++)s+=i<=n?'★':'<span class="off">★</span>';return '<span class="stars" aria-label="'+n+'颗星">'+s+'</span>';}
 function bar(title,back){return '<div class="bar"><button class="btn alt small" id="back">← 返回</button><h2>'+title+'</h2></div>';}
@@ -523,7 +523,7 @@ function lvName(id){var l=LEVELS.filter(function(x){return x.id===id;})[0];retur
 function setAt(v,l,q,n){curView=(v==='home')?'home':'other';S.at={v:v,l:l||'',q:q||0,n:n||0,ts:Date.now()};scheduleSync();}
 function atText(a){
   if(!a||!a.v)return '还没开始';
-  var m={home:'在首页选关卡',lesson:'在看「'+lvName(a.l)+'」的讲解',quiz:'在「'+lvName(a.l)+'」第 '+a.q+' / '+a.n+' 题',sim:'在投资团第 '+a.q+' / '+a.n+' 季',stock:'在小猪选股团（已选 '+a.q+' 只）',shop:'在小猪衣橱',dict:'在查字典'};
+  var m={home:'在首页选关卡',lesson:'在看「'+lvName(a.l)+'」的讲解',quiz:'在「'+lvName(a.l)+'」第 '+a.q+' / '+a.n+' 题',sim:'在投资团第 '+a.q+' / '+a.n+' 季',stock:'在小猪选股团·'+['初阶','中阶','高阶'][(a.n||1)-1]+'（已选 '+a.q+' 只）',shop:'在小猪衣橱',dict:'在查字典'};
   return m[a.v]||'—';
 }
 function detailText(){
@@ -597,7 +597,7 @@ function askName(after){
 }
 
 /* ---------- backup / restore ---------- */
-var SAVE_KEYS=['coins','xp','stars','learned','owned','equip','seen','wrong','openAll','name','plays','simBest','pid'];
+var SAVE_KEYS=['coins','xp','stars','learned','owned','equip','seen','wrong','openAll','name','plays','simBest','pid','sdiff'];
 function backupCode(){
   var o={v:1};SAVE_KEYS.forEach(function(k){o[k]=S[k];});
   return 'PIGSAVE1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
@@ -612,7 +612,7 @@ function parseBackup(text){
 function applyBackup(d){
   function obj(x){return (x&&typeof x==='object'&&!Array.isArray(x))?x:{};}
   S.coins=Math.max(0,Number(d.coins)||0);S.xp=Math.max(0,Number(d.xp)||S.coins);
-  S.stars=obj(d.stars);S.learned=obj(d.learned);S.owned=obj(d.owned);S.equip=obj(d.equip);S.seen=obj(d.seen);S.wrong=obj(d.wrong);S.plays=obj(d.plays);
+  S.stars=obj(d.stars);S.learned=obj(d.learned);S.owned=obj(d.owned);S.equip=obj(d.equip);S.seen=obj(d.seen);S.wrong=obj(d.wrong);S.plays=obj(d.plays);S.sdiff=obj(d.sdiff);
   S.openAll=!!d.openAll;S.simBest=(d.simBest&&typeof d.simBest==='object')?d.simBest:null;
   S.name=String(d.name||'').slice(0,20);
   if(typeof d.pid==='string'&&/^[A-Za-z0-9]{6,40}$/.test(d.pid))S.pid=d.pid;
@@ -792,33 +792,42 @@ function shop(msg){
 }
 
 /* ---------- stock picking (fictional companies) ---------- */
-var SECZ={bank:'银行',tech:'科技',hype:'电动车(故事股)',comm:'种植/棕油',prop:'房地产',stap:'日常消费',util:'公用事业',ener:'能源服务',glove:'手套制造',hlth:'医疗',tele:'电信',reit:'产业信托',cons:'建筑工程',avia:'航空',retl:'零售超市',ind:'传统工业'};
+var SECZ={bank:'银行',tech:'科技',hype:'电动车(故事股)',comm:'种植/棕油',prop:'房地产',stap:'日常消费',util:'公用事业',ener:'能源服务',glove:'手套制造',hlth:'医疗',tele:'电信',reit:'产业信托',cons:'建筑工程',avia:'航空',retl:'零售超市',ind:'传统工业',logi:'物流',gold:'黄金矿业',edu:'教育',fnb:'餐饮',gren:'再生能源',ship:'航运'};
 var STK=[
-{id:'nsb',n:'南洋星银行',tk:'NSB',sec:'bank',price:9.80,eps:0.82,rev:4200,g:6,mg:28,roe:11,de:0,div:4.5,mom:2,beta:0.9,news:{t:'南洋星银行季度净息差略收窄，但坏账拨备减少，盈利持平。',e:2},note:'银行本来就靠借钱放贷，负债比不适合直接比较。'},
-{id:'cld',n:'云端科技',tk:'CLD',sec:'tech',price:4.20,eps:0.06,rev:180,g:35,mg:9,roe:14,de:0.2,div:0,mom:7,beta:1.5,news:{t:'云端科技拿下政府数码化大合约，订单能见度延伸到明年。',e:8},note:'营收增长很快，但股价已经把好消息算进去了。'},
-{id:'sdv',n:'闪电电动车',tk:'SDV',sec:'hype',price:0.85,eps:-0.03,rev:35,g:80,mg:-25,roe:-15,de:0.9,div:0,mom:12,beta:1.8,news:{t:'闪电电动车宣布与海外车厂「洽谈合作」，细节没有公布，股价连涨数日。',e:0},note:'还在亏钱，靠故事和想象力撑着股价。'},
-{id:'gpl',n:'金棕榈种植',tk:'GPL',sec:'comm',price:6.10,eps:0.45,rev:2800,g:4,mg:11,roe:9,de:0.5,div:4.0,mom:-2,beta:0.9,news:{t:'天气干扰产量，棕油价格波动，种植公司盈利和油价高度挂钩。',e:0},note:'盈利跟着棕油价格起伏，是周期股。'},
-{id:'wfp',n:'万丰房产',tk:'WFP',sec:'prop',price:1.15,eps:0.08,rev:950,g:3,mg:8,roe:5,de:1.6,div:2.0,mom:-4,beta:1.1,news:{t:'万丰房产新盘首发，销售不如预期，未售出单位增加。',e:-5},note:'负债偏高，对利率特别敏感。'},
-{id:'hws',n:'好味食品',tk:'HWS',sec:'stap',price:12.50,eps:0.52,rev:1800,g:5,mg:9,roe:22,de:0.4,div:3.2,mom:3,beta:0.6,news:{t:'好味食品原料成本回落，管理层上调全年利润展望。',e:5},note:'人人都要吃东西，生意稳，但股价不便宜。'},
-{id:'gmp',n:'光明电力',tk:'GMP',sec:'util',price:11.20,eps:0.70,rev:5200,g:2,mg:14,roe:9,de:1.1,div:5.0,mom:0,beta:0.5,news:{t:'光明电力获准调整电费，监管机构批准成本转嫁机制。',e:4},note:'收入稳定、股息高，但增长很慢。'},
-{id:'dse',n:'深海能源服务',tk:'DSE',sec:'ener',price:1.80,eps:0.14,rev:760,g:12,mg:10,roe:12,de:0.6,div:2.0,mom:5,beta:1.2,news:{t:'深海能源服务获新钻井合约，但客户付款周期偏长。',e:3},note:'订单跟着油价和油公司的开支走。'},
-{id:'anx',n:'安心手套',tk:'ANX',sec:'glove',price:2.30,eps:0.05,rev:520,g:-18,mg:3,roe:3,de:0.3,div:0,mom:-6,beta:1.0,news:{t:'安心手套订单继续下滑，工厂产能利用率偏低。',e:-6},note:'前几年大热过，现在营收在萎缩。'},
-{id:'klh',n:'康乐医院',tk:'KLH',sec:'hlth',price:3.90,eps:0.11,rev:640,g:10,mg:12,roe:10,de:0.5,div:1.5,mom:2,beta:0.7,news:{t:'康乐医院开设新分院，投资额大，短期折旧压力增加。',e:1},note:'业务稳定，但股价对增长期望不低。'},
-{id:'xtl',n:'星讯电信',tk:'XTL',sec:'tele',price:7.10,eps:0.42,rev:3600,g:3,mg:18,roe:15,de:1.2,div:4.5,mom:1,beta:0.6,news:{t:'星讯电信5G用户稳健增长，但需持续投入网络开支。',e:2},note:'现金流稳定，但要不断花钱升级设备。'},
-{id:'ccr',n:'城中城产业信托',tk:'CCR',sec:'reit',price:1.60,eps:0.09,rev:210,g:3,mg:55,roe:6,de:0.8,div:6.0,mom:1,beta:0.6,news:{t:'城中城产业信托租用率维持高位，租金微升。',e:3},note:'靠收租分红，利率上升时股价通常受压。'},
-{id:'tnc',n:'铁牛建设',tk:'TNC',sec:'cons',price:1.40,eps:0.11,rev:2100,g:15,mg:6,roe:11,de:0.9,div:2.5,mom:4,beta:1.2,news:{t:'铁牛建设中标大型基建项目，但钢材成本上涨。',e:2},note:'订单多，但利润率薄，成本一涨就吃利润。'},
-{id:'yya',n:'云翼航空',tk:'YYA',sec:'avia',price:0.95,eps:0.12,rev:3000,g:25,mg:7,roe:20,de:3.0,div:0,mom:3,beta:1.4,news:{t:'云翼航空客运量创新高，但燃油和利息成本依然沉重。',e:1},note:'复苏中，但负债很重，景气转差就危险。'},
-{id:'kxs',n:'开心超市',tk:'KXS',sec:'retl',price:2.80,eps:0.12,rev:2400,g:7,mg:3,roe:13,de:0.7,div:3.0,mom:-3,beta:0.9,news:{t:'开心超市促销战打得凶，毛利率被压缩。',e:-3},note:'生意稳定，但利润率很薄，竞争激烈。'},
-{id:'lzh',n:'老字号工业',tk:'LZH',sec:'ind',price:0.60,eps:0.09,rev:880,g:-4,mg:4,roe:5,de:1.4,div:8.0,mom:-5,beta:0.8,news:{t:'老字号工业宣布出售旧厂房，称股息承诺不变。',e:-2},note:'股息率很高，但生意在缩水。'}
+{id:'nsb',d:1,n:'南洋星银行',tk:'NSB',sec:'bank',price:9.80,eps:0.82,rev:4200,g:6,mg:28,roe:11,de:0,div:4.5,mom:2,beta:0.9,news:{t:'南洋星银行季度净息差略收窄，但坏账拨备减少，盈利持平。',e:2},note:'银行本来就靠借钱放贷，负债比不适合直接比较。'},
+{id:'cld',d:3,n:'云端科技',tk:'CLD',sec:'tech',price:4.20,eps:0.06,rev:180,g:35,mg:9,roe:14,de:0.2,div:0,mom:7,beta:1.5,news:{t:'云端科技拿下政府数码化大合约，订单能见度延伸到明年。',e:8},note:'营收增长很快，但股价已经把好消息算进去了。'},
+{id:'sdv',d:1,n:'闪电电动车',tk:'SDV',sec:'hype',price:0.85,eps:-0.03,rev:35,g:80,mg:-25,roe:-15,de:0.9,div:0,mom:12,beta:1.8,news:{t:'闪电电动车宣布与海外车厂「洽谈合作」，细节没有公布，股价连涨数日。',e:0},note:'还在亏钱，靠故事和想象力撑着股价。'},
+{id:'gpl',d:1,n:'金棕榈种植',tk:'GPL',sec:'comm',price:6.10,eps:0.45,rev:2800,g:4,mg:11,roe:9,de:0.5,div:4.0,mom:-2,beta:0.9,news:{t:'天气干扰产量，棕油价格波动，种植公司盈利和油价高度挂钩。',e:0},note:'盈利跟着棕油价格起伏，是周期股。'},
+{id:'wfp',d:2,n:'万丰房产',tk:'WFP',sec:'prop',price:1.15,eps:0.08,rev:950,g:3,mg:8,roe:5,de:1.6,div:2.0,mom:-4,beta:1.1,news:{t:'万丰房产新盘首发，销售不如预期，未售出单位增加。',e:-5},note:'负债偏高，对利率特别敏感。'},
+{id:'hws',d:1,n:'好味食品',tk:'HWS',sec:'stap',price:12.50,eps:0.52,rev:1800,g:5,mg:9,roe:22,de:0.4,div:3.2,mom:3,beta:0.6,news:{t:'好味食品原料成本回落，管理层上调全年利润展望。',e:5},note:'人人都要吃东西，生意稳，但股价不便宜。'},
+{id:'gmp',d:1,n:'光明电力',tk:'GMP',sec:'util',price:11.20,eps:0.70,rev:5200,g:2,mg:14,roe:9,de:1.1,div:5.0,mom:0,beta:0.5,news:{t:'光明电力获准调整电费，监管机构批准成本转嫁机制。',e:4},note:'收入稳定、股息高，但增长很慢。'},
+{id:'dse',d:2,n:'深海能源服务',tk:'DSE',sec:'ener',price:1.80,eps:0.14,rev:760,g:12,mg:10,roe:12,de:0.6,div:2.0,mom:5,beta:1.2,news:{t:'深海能源服务获新钻井合约，但客户付款周期偏长。',e:3},note:'订单跟着油价和油公司的开支走。'},
+{id:'anx',d:1,n:'安心手套',tk:'ANX',sec:'glove',price:2.30,eps:0.05,rev:520,g:-18,mg:3,roe:3,de:0.3,div:0,mom:-6,beta:1.0,news:{t:'安心手套订单继续下滑，工厂产能利用率偏低。',e:-6},note:'前几年大热过，现在营收在萎缩。'},
+{id:'klh',d:2,n:'康乐医院',tk:'KLH',sec:'hlth',price:3.90,eps:0.11,rev:640,g:10,mg:12,roe:10,de:0.5,div:1.5,mom:2,beta:0.7,news:{t:'康乐医院开设新分院，投资额大，短期折旧压力增加。',e:1},note:'业务稳定，但股价对增长期望不低。'},
+{id:'xtl',d:1,n:'星讯电信',tk:'XTL',sec:'tele',price:7.10,eps:0.42,rev:3600,g:3,mg:18,roe:15,de:1.2,div:4.5,mom:1,beta:0.6,news:{t:'星讯电信5G用户稳健增长，但需持续投入网络开支。',e:2},note:'现金流稳定，但要不断花钱升级设备。'},
+{id:'ccr',d:1,n:'城中城产业信托',tk:'CCR',sec:'reit',price:1.60,eps:0.09,rev:210,g:3,mg:55,roe:6,de:0.8,div:6.0,mom:1,beta:0.6,news:{t:'城中城产业信托租用率维持高位，租金微升。',e:3},note:'靠收租分红，利率上升时股价通常受压。'},
+{id:'tnc',d:2,n:'铁牛建设',tk:'TNC',sec:'cons',price:1.40,eps:0.11,rev:2100,g:15,mg:6,roe:11,de:0.9,div:2.5,mom:4,beta:1.2,news:{t:'铁牛建设中标大型基建项目，但钢材成本上涨。',e:2},note:'订单多，但利润率薄，成本一涨就吃利润。'},
+{id:'yya',d:3,n:'云翼航空',tk:'YYA',sec:'avia',price:0.95,eps:0.12,rev:3000,g:25,mg:7,roe:20,de:3.0,div:0,mom:3,beta:1.4,news:{t:'云翼航空客运量创新高，但燃油和利息成本依然沉重。',e:1},note:'复苏中，但负债很重，景气转差就危险。'},
+{id:'kxs',d:2,n:'开心超市',tk:'KXS',sec:'retl',price:2.80,eps:0.12,rev:2400,g:7,mg:3,roe:13,de:0.7,div:3.0,mom:-3,beta:0.9,news:{t:'开心超市促销战打得凶，毛利率被压缩。',e:-3},note:'生意稳定，但利润率很薄，竞争激烈。'},
+{id:'lzh',d:3,n:'老字号工业',tk:'LZH',sec:'ind',price:0.60,eps:0.09,rev:880,g:-4,mg:4,roe:5,de:1.4,div:8.0,mom:-5,beta:0.8,news:{t:'老字号工业宣布出售旧厂房，称股息承诺不变。',e:-2},note:'股息率很高，但生意在缩水。'},
+{id:'wzc',d:1,n:'未来币科技',tk:'WZC',sec:'hype',price:0.45,eps:-0.02,rev:12,g:120,mg:-40,roe:-30,de:0.5,div:0,mom:14,beta:1.9,news:{t:'未来币科技宣布改名并加入「区块链」概念，股价连续数日涨停。',e:0},note:'一加「概念」股价就飞，但生意几乎没有。'},
+{id:'ols',d:1,n:'老船航运',tk:'OLS',sec:'ship',price:0.40,eps:0.01,rev:620,g:-10,mg:2,roe:2,de:2.5,div:0,mom:-7,beta:1.2,news:{t:'老船航运运费收入下滑，船队老化，维修开销增加。',e:-6},note:'船老、债多、利润薄。'},
+{id:'slg',d:1,n:'星光物流',tk:'SLG',sec:'logi',price:2.10,eps:0.15,rev:1500,g:9,mg:8,roe:14,de:0.6,div:3.0,mom:3,beta:1.0,news:{t:'电商包裹量增加，星光物流新仓库启用，货运量上升。',e:4},note:'跟着网购成长，成本里燃油占很大一块。'},
+{id:'gmn',d:1,n:'金盾矿业',tk:'GMN',sec:'gold',price:3.40,eps:0.30,rev:900,g:10,mg:20,roe:17,de:0.3,div:3.0,mom:2,beta:0.5,news:{t:'金盾矿业新矿区产量提升，成本控制良好。',e:4},note:'盈利跟着黄金价格走，经济不稳时常被当作避险资产。'},
+{id:'hmc',d:1,n:'好家居',tk:'HMC',sec:'retl',price:1.95,eps:0.14,rev:1100,g:8,mg:9,roe:15,de:0.5,div:4.5,mom:2,beta:0.9,news:{t:'好家居新分店带动销售，但租金上涨。',e:2},note:'赚钱稳、派息不错，生意跟着装修热度走。'},
+{id:'sce',d:1,n:'速成教育',tk:'SCE',sec:'edu',price:1.25,eps:0.10,rev:480,g:6,mg:15,roe:16,de:0.3,div:5.0,mom:1,beta:0.6,news:{t:'速成教育学生人数稳定增长，续报率保持高位。',e:3},note:'学费收入稳定，经济差时需求也不太受影响。'},
+{id:'fyc',d:2,n:'飞扬餐饮',tk:'FYC',sec:'fnb',price:1.10,eps:0.07,rev:700,g:12,mg:6,roe:12,de:0.8,div:3.0,mom:0,beta:1.0,news:{t:'飞扬餐饮新分店陆续开业，但食材和人工成本上升。',e:1},note:'扩张中，利润率薄，经济差时人们会少外食。'},
+{id:'lne',d:2,n:'绿能太阳能',tk:'LNE',sec:'gren',price:1.60,eps:0.08,rev:420,g:28,mg:10,roe:13,de:0.8,div:1.0,mom:4,beta:1.3,news:{t:'政府扩大太阳能补贴，绿能太阳能订单增加。',e:6},note:'政策利好，增长快，但利率上升时融资成本也会升。'}
 ];
 var SCEN=[
-{id:'bull',n:'牛市：大家都乐观',m:16,d:{tech:8,hype:6,stap:-3,util:-4,tele:-2,reit:-1},clue:'外资连续多周净买入，成交量放大，市场情绪高涨。',ex:'整体市场大涨，高增长的科技股涨得最多，防守股反而相对落后。'},
-{id:'bear',n:'衰退：景气转差',m:-18,d:{stap:8,util:7,hlth:5,tele:6,tech:-5,prop:-4,avia:-8,hype:-10,retl:-3,cons:-4,comm:-3,bank:-2},clue:'失业率上升，消费数据转弱，几家大企业下调盈利预测。',ex:'整体市场大跌，但日常消费、公用事业、电信、医疗这类防守股跌得比较少。'},
-{id:'cut',n:'央行降息',m:8,d:{prop:10,reit:9,util:4,tech:4,bank:-3,cons:4,hype:4,avia:3},clue:'央行官员暗示通胀已受控，市场开始押注降息。',ex:'降息让借钱变便宜：房地产、产业信托、负债多的公司受惠，银行息差则受压。'},
-{id:'hike',n:'央行加息',m:-6,d:{prop:-9,reit:-10,bank:4,util:-3,tech:-6,hype:-8,avia:-5,cons:-3},clue:'物价上涨过快，央行态度转鹰，市场担心加息。',ex:'加息让借钱变贵：房地产、产业信托、高估值科技和高负债公司受压，银行相对受惠。'},
-{id:'comm',n:'原油和棕油大涨',m:6,d:{comm:14,ener:12,avia:-8,retl:-2,stap:-2},clue:'国际原油和棕油价格连续上涨，供应吃紧。',ex:'种植和能源公司盈利大增，但航空公司的燃油成本暴涨。'},
-{id:'calm',n:'风平浪静',m:4,d:{},clue:'数据平稳，没有大新闻，市场窄幅波动。',ex:'没有大冲击，这时候公司自己的基本面和估值，更能决定谁跑赢。'}
+{id:'bull',n:'牛市：大家都乐观',m:16,d:{tech:8,hype:6,stap:-3,util:-4,tele:-2,reit:-1,gren:6,logi:2,gold:-4,ship:4,fnb:2},ind:["外资连续多周净买入马股", "股市成交量比平常明显放大", "经济增长数据亮眼，央行维持利率不变", "企业盈利预测被分析师上调", "新开股票户口数创新高，市场情绪高涨"],clue:'外资连续多周净买入，成交量放大，市场情绪高涨。',ex:'整体市场大涨，高增长的科技股涨得最多，防守股反而相对落后。'},
+{id:'bear',n:'衰退：景气转差',m:-18,d:{stap:8,util:7,hlth:5,tele:6,tech:-5,prop:-4,avia:-8,hype:-10,retl:-3,cons:-4,comm:-3,bank:-2,gold:8,edu:4,logi:-3,ship:-6,fnb:-4,gren:-3},ind:["失业率上升到近两年高位", "消费者信心指数大跌", "几家大企业下调盈利预测", "制造业订单连续三个月下滑", "外资净卖出，令吉走弱"],clue:'失业率上升，消费数据转弱，几家大企业下调盈利预测。',ex:'整体市场大跌，但日常消费、公用事业、电信、医疗这类防守股跌得比较少。'},
+{id:'cut',n:'央行降息',m:8,d:{prop:10,reit:9,util:4,tech:4,bank:-3,cons:4,hype:4,avia:3,gren:5,logi:2,fnb:2,ship:2},ind:["通胀率回落到央行目标范围内", "央行官员表示「政策还有放宽的空间」", "债券收益率下跌，市场押注央行降息", "经济增长放缓，但没有衰退迹象"],clue:'央行官员暗示通胀已受控，市场开始押注降息。',ex:'降息让借钱变便宜：房地产、产业信托、负债多的公司受惠，银行息差则受压。'},
+{id:'hike',n:'央行加息',m:-6,d:{prop:-9,reit:-10,bank:4,util:-3,tech:-6,hype:-8,avia:-5,cons:-3,gren:-5,ship:-3,fnb:-2},ind:["通胀率连续数月高于央行目标", "央行态度转鹰，暗示可能调高利率", "债券收益率快速上升", "工资和物价上涨偏快，经济有点过热"],clue:'物价上涨过快，央行态度转鹰，市场担心加息。',ex:'加息让借钱变贵：房地产、产业信托、高估值科技和高负债公司受压，银行相对受惠。'},
+{id:'comm',n:'原油和棕油大涨',m:6,d:{comm:14,ener:12,avia:-8,retl:-2,stap:-2,ship:-4,gold:4,logi:-3,gren:4},ind:["国际原油价格连续上涨", "棕油价格因供应吃紧不断上升", "航空公司警告燃油成本大增", "出口原油和棕油的国家货币升值"],clue:'国际原油和棕油价格连续上涨，供应吃紧。',ex:'种植和能源公司盈利大增，但航空公司的燃油成本暴涨。'},
+{id:'calm',n:'风平浪静',m:4,d:{},ind:["通胀、失业率和经济增长都在正常范围", "央行没有透露新的利率方向", "成交量偏低，市场窄幅波动", "没有重大的国际新闻"],clue:'数据平稳，没有大新闻，市场窄幅波动。',ex:'没有大冲击，这时候公司自己的基本面和估值，更能决定谁跑赢。'}
 ];
+var MINES={sdv:'还在亏钱，全靠故事撑着股价',anx:'营收一直萎缩，利润薄',lzh:'营收萎缩，高股息其实是价值陷阱',wfp:'负债偏高、利润薄，加息时最危险',wzc:'一加「概念」股价就飞，生意几乎没有，还在亏钱',ols:'船老、债多、营收下滑'};
 var SURP={up:['突然获得意外的大订单','被大基金看上，持股增加','管理层宣布回购股票','盈利明显好过预期'],dn:['爆出会计处理被查的消息','主要客户突然取消订单','高层意外离职','盈利明显差过预期']};
 function peOf(c){return c.eps>0?c.price/c.eps:null;}
 function mkSeries(c){
@@ -837,7 +846,23 @@ function mkSeries(c){
 }
 function gauss(){return (Math.random()+Math.random()+Math.random()-1.5)*2;}
 function clamp(x,a,b){return Math.max(a,Math.min(b,x));}
-function stockCalc(c,sc,ser){
+var DIFF={
+ 1:{n:'初阶',ico:'🌱',noise:2.5,sur:0.05,news:0.9,mines:[2,2],sc:['bull','bear','cut','hike'],lines:3,flags:true,mult:1,s3:4,s2:0,desc:'公司好坏比较明显，有「小猪体检」亮灯提示，大环境数据清楚，意外很少。适合刚开始。'},
+ 2:{n:'中阶',ico:'🌿',noise:3.5,sur:0.1,news:0.8,mines:[2,3],sc:null,lines:3,flags:false,mult:1.5,s3:8,s2:1,desc:'会出现比较接近、不容易分的公司，没有体检提示，意外多一点。'},
+ 3:{n:'高阶',ico:'🏆',noise:4.5,sur:0.2,news:0.65,mines:[2,3],sc:null,lines:2,flags:false,mult:2,s3:11,s2:3,desc:'加入陷阱型公司（例如看起来很便宜的），大环境数据更少，新闻更不可靠，随机波动大。'}
+};
+function flagsHTML(c){
+  var f=[],p=peOf(c);
+  if(p===null)f.push(['亏损中',0]);else if(p<12)f.push(['估值便宜',1]);else if(p>30)f.push(['估值偏贵',0]);
+  if(c.roe>=15)f.push(['赚钱能力强',1]);else if(c.roe<6)f.push(['赚钱能力弱',0]);
+  if(c.g>=10)f.push(['增长快',1]);else if(c.g<0)f.push(['营收萎缩',0]);
+  if(c.sec!=='bank'&&c.de>1.5)f.push(['负债高',0]);
+  if(c.div>=4)f.push(['股息高',1]);
+  if(c.mg<0&&p!==null)f.push(['利润为负',0]);
+  return '<div class="row" style="margin:6px 0"><b>🐷 小猪体检：</b>'+f.map(function(x){return '<span class="tag '+(x[1]?'g':'y')+'">'+(x[1]?'✅ ':'⚠️ ')+x[0]+'</span>';}).join('')+'</div>';
+}
+function stockCalc(c,sc,ser,df){
+  df=df||DIFF[3];
   var p=peOf(c),gE=Math.min(c.g,25);
   var val=p===null?-12:(p<12?6:(p<=20?2:(p<=30?-3:-3-(p-30)*0.35)));
   var qual=0.35*(c.roe-12)+0.30*(gE-6)+0.25*(Math.min(c.mg,15)-8)+(c.g<0?c.g*0.8:0);
@@ -845,9 +870,9 @@ function stockCalc(c,sc,ser){
   var base=clamp(val+qual+debt+divb,-16,16);
   var mkt=c.beta*sc.m,delta=sc.d[c.sec]||0;
   var tech=clamp(ser.tr,-12,12)*0.25;
-  var news=c.news.e*(Math.random()<0.7?1:-0.4);
-  var noise=gauss()*4.5,sur=0,surT='',lottery=null;
-  if(Math.random()<0.15){var up=Math.random()<0.5;sur=(up?1:-1)*(8+Math.random()*8);surT=(up?SURP.up:SURP.dn)[Math.floor(Math.random()*4)];}
+  var news=c.news.e*(Math.random()<df.news?1:-0.4);
+  var noise=gauss()*df.noise,sur=0,surT='',lottery=null;
+  if(Math.random()<df.sur){var up=Math.random()<0.5;sur=(up?1:-1)*(8+Math.random()*8);surT=(up?SURP.up:SURP.dn)[Math.floor(Math.random()*4)];}
   var ret;
   if(c.sec==='hype'){lottery=Math.random()<0.35;ret=(lottery?(40+Math.random()*30):-(25+Math.random()*20))+0.3*mkt;}
   else ret=mkt+delta+base+tech+news+noise+sur;
@@ -898,30 +923,41 @@ function revBars(c){
 }
 function pct(x,d){return (x>0?'+':'')+x.toFixed(d==null?1:d)+'%';}
 function stockLevel(l){
-  var CAP=10000,MAXP=3,list=[],picks=[],sc=null,lines=[],sers={};
+  var CAP=10000,MAXP=3,list=[],picks=[],sc=null,lines=[],sers={},diff=1,df=DIFF[1];
   function intro(){
-    setAt('stock','stock',0,MAXP);
+    setAt('stock','stock',0,1);
     app.innerHTML=bar(l.ico+' '+l.name)+'<section class="card lesson"><div class="qhead">'+pig('think',80)+'<div><h2>怎么读一间公司的成绩单</h2><span class="sub">这一关的公司都是虚构的，数字只用来练习，不是真实公司，也不是投资建议。</span></div></div>'+
     '<div class="tip"><b>① 估值：P/E（市盈率）</b> = 股价 ÷ 每股盈利(EPS)。意思是「现在的价钱，要赚几年才赚回来」。P/E 高，市场期望很高，只要业绩略失望就容易大跌；P/E 低，可能是便宜，也可能是生意在变差。<b>只能跟同行业比</b>，银行、科技、电力的正常范围本来就不同。</div>'+
     '<div class="tip"><b>② 赚钱能力：营收增长、净利率、ROE</b> 营收是总收入，净利率是每赚100块收入留下多少利润，ROE 是公司用股东的钱赚钱的效率。三样都好，才是真正会赚钱的公司。</div>'+
     '<div class="tip"><b>③ 负债：D/E</b> 欠的钱是股东权益的几倍。太高的话，利率上升或生意转差时压力很大。银行本来就靠借钱放贷，不适合用这个比。</div>'+
     '<div class="tip"><b>④ 股息率</b> 每年派的股息 ÷ 股价。高股息不一定好：如果公司的生意在萎缩，高股息可能是「价值陷阱」，股价会一直跌。</div>'+
     '<div class="note"><b>走势图只是辅助：</b>虚线是20日均线(最近20个交易日的平均价)。股价在均线上方，代表近期偏强；在下方，偏弱。它不能预测未来，只能告诉你最近大家的态度。<br><b>新闻要看「真正会不会改变赚钱能力」</b>，而不是标题听起来好不好听。</div>'+
-    '<div class="note"><b>怎么玩：</b>每一轮有6间公司，你有 RM10,000。最多选3只，钱会平均分配。然后快转12个月，看看大环境和公司自己的表现。不买任何一只，就放定存(年3%)。</div></section><div class="row"><button class="btn" id="go">开始选股 →</button></div>';
-    wireBack();$('#go').onclick=newRound;
+    '<div class="note"><b>先排雷：</b>每一轮的6间公司里，会混进2到3只「地雷股」，例如还在亏钱靠故事撑股价的、营收一直萎缩的、负债很重的。选股的第一步，是把它们排除掉，再从剩下的里面挑。</div><div class="note"><b>怎么玩：</b>每一轮会先给你几条<b>真实的大环境数据</b>（例如通胀、利率方向、失业率、油价），再给6间公司，你有 RM10,000。最多选3只，钱会平均分配。然后快转12个月，看看大环境和公司自己的表现。不买任何一只，就放定存(年3%)。</div></section><div class="row"><button class="btn" id="go">开始选股 →</button></div>';
+    wireBack();$('#go').onclick=pickDiff;
+  }
+  function pickDiff(){
+    setAt('stock','stock',0,1);window.scrollTo(0,0);
+    var sd=S.sdiff||{};
+    function open(k){return !!S.openAll||k===1||(sd[k-1]||0)>=2;}
+    app.innerHTML=bar(l.ico+' '+l.name)+'<div class="card lesson"><div class="qhead">'+pig('happy',72)+'<div><h2>选择难度</h2><span class="sub">公司每一轮都不一样（共 '+STK.length+' 间，每轮随机抽6间）。</span></div></div><div style="display:flex;flex-direction:column;gap:10px">'+[1,2,3].map(function(k){
+      var d=DIFF[k],ok=open(k);
+      return '<button class="sc'+(ok?'':' locked')+'" data-k="'+k+'"'+(ok?'':' disabled style="opacity:.55"')+'><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>'+d.ico+' '+d.n+'</b>'+(ok?starsHTML(sd[k]||0):'<span class="tag y">🔒 '+DIFF[k-1].n+'拿到2颗星解锁</span>')+'</div><div class="sub" style="font-size:.9rem">'+d.desc+'</div><div class="sub" style="font-size:.85rem">金币奖励 ×'+d.mult+'</div></button>';}).join('')+'</div></div>';
+    wireBack();
+    var bs=app.querySelectorAll('.sc');for(var i=0;i<bs.length;i++)bs[i].onclick=(function(b){return function(){diff=+b.getAttribute('data-k');df=DIFF[diff];newRound();};})(bs[i]);
   }
   function newRound(){
-    list=shuffle(STK).slice(0,6);picks=[];sc=SCEN[Math.floor(Math.random()*SCEN.length)];
+    var pool=STK.filter(function(c){return (c.d||1)<=diff;}),nm=df.mines[0]+Math.floor(Math.random()*(df.mines[1]-df.mines[0]+1)),mines=shuffle(pool.filter(function(c){return MINES[c.id];})).slice(0,nm),good=shuffle(pool.filter(function(c){return !MINES[c.id];})).slice(0,6-mines.length);
+    var scs=SCEN.filter(function(x){return !df.sc||df.sc.indexOf(x.id)>-1;});
+    list=shuffle(mines.concat(good));picks=[];sc=scs[Math.floor(Math.random()*scs.length)];
     list.forEach(function(c){sers[c.id]=mkSeries(c);});
-    var others=shuffle(SCEN.filter(function(x){return x.id!==sc.id;})).slice(0,2);
-    lines=Math.random()<0.7?shuffle([sc.clue,others[0].clue,others[1].clue]):shuffle(SCEN.filter(function(x){return x.id!==sc.id;}).slice(0,3).map(function(x){return x.clue;}));
+    lines=shuffle(sc.ind).slice(0,df.lines);
     board();
   }
   function board(){
-    setAt('stock','stock',picks.length,MAXP);window.scrollTo(0,0);
+    setAt('stock','stock',picks.length,diff);window.scrollTo(0,0);
     var per=picks.length?Math.round(CAP/picks.length):0;
-    var h=bar(l.ico+' '+l.name)+'<div class="card lesson"><div class="qhead">'+pig('think',64)+'<div><b>本季大环境线索</b><br><span class="sub">线索不一定准，真假混在一起，自己判断。</span></div></div><ul style="margin:6px 0 0;padding-left:20px">'+lines.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>';
-    h+='<div class="card lesson" style="margin-top:12px"><b>点开每间公司，看它的成绩单，再决定要不要加入组合（最多'+MAXP+'只）</b><div class="stk" style="margin-top:10px">'+list.map(function(c,i){
+    var h=bar(l.ico+' '+l.name)+'<div class="card lesson"><div class="qhead">'+pig('think',64)+'<div><b>本季大环境数据</b><br><span class="sub">这些都是真实情况。想一想：它们会让哪些行业受惠、哪些受压？</span></div></div><ul style="margin:6px 0 0;padding-left:20px">'+lines.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>'+(diff<3?'<details'+(diff===1?' open':'')+' style="margin-top:10px"><summary><b>不知道怎么读这些数据？点开看提示</b></summary><div class="sub" style="margin-top:6px">• 利率预期下降(降息)：房地产、产业信托、负债多的公司受惠，银行息差受压。<br>• 利率预期上升(加息)：房地产、信托、高估值科技受压，银行相对受惠。<br>• 经济转差(衰退)：日常消费、电力、电信、医疗这类防守股跌得少，航空、房地产、科技、故事股跌得多。<br>• 原油、棕油大涨：种植、能源公司受惠，航空公司的燃油成本暴涨。<br>• 市场情绪高涨(牛市)：高增长的科技股通常涨最多，防守股相对落后。<br>• 风平浪静：没有大冲击，更要靠公司自己的基本面和估值判断。<br>注意：知道大环境，不代表一定赚钱，公司自己的体质和意外消息也会影响结果。</div></details>':'')+'</div>';
+    h+='<div class="card lesson" style="margin-top:12px"><b>点开每间公司，看它的成绩单，再决定要不要加入组合（最多'+MAXP+'只）</b><div class="sub">这6间公司里混着一些「地雷股」。先把有问题的排除掉，再从剩下的里面挑好的。</div><div class="stk" style="margin-top:10px">'+list.map(function(c,i){
       var on=picks.indexOf(c.id)>-1,pe=peOf(c);
       return '<button class="sc'+(on?' on':'')+'" data-i="'+i+'"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>'+esc(c.n)+'</b><span class="tag b">'+esc(SECZ[c.sec])+'</span></div>'+sparkSVG(sers[c.id],120,26)+'<div class="sub" style="font-size:.85rem">股价 RM'+c.price.toFixed(2)+'　P/E '+(pe?pe.toFixed(1):'亏损')+'　股息 '+c.div.toFixed(1)+'%</div>'+(on?'<span class="tag g">✓ 已加入组合</span>':'')+'</button>';}).join('')+'</div></div>';
     h+='<div class="notice" style="margin-top:12px"><span>'+(picks.length?'组合：'+picks.map(function(id){return esc(list.filter(function(c){return c.id===id;})[0].n);}).join('、')+'（每只 RM'+per.toLocaleString('en-MY')+'）':'还没选任何一只。不选就是全部放定存，年3%。')+'</span><button class="btn" id="run">快转12个月 →</button></div>';
@@ -930,13 +966,13 @@ function stockLevel(l){
     $('#run').onclick=run;
   }
   function detail(c){
-    setAt('stock','stock',picks.length,MAXP);window.scrollTo(0,0);
+    setAt('stock','stock',picks.length,diff);window.scrollTo(0,0);
     var ser=sers[c.id],pe=peOf(c),on=picks.indexOf(c.id)>-1,full=!on&&picks.length>=MAXP,trTxt=ser.tr>=0?'在20日均线上方 '+ser.tr.toFixed(1)+'%':'在20日均线下方 '+Math.abs(ser.tr).toFixed(1)+'%';
     var np=Math.round(c.rev*c.mg/100);
     app.innerHTML='<div class="bar"><button class="btn alt small" id="back">← 回到列表</button><h2>'+esc(c.n)+' <span class="sub">('+c.tk+')</span></h2></div>'+
     '<div class="card lesson"><div class="row"><span class="tag b">'+esc(SECZ[c.sec])+'</span><span class="sub">'+esc(c.note)+'</span></div>'+
     '<div class="kv"><div><span>股价</span><b>RM'+c.price.toFixed(2)+'</b></div><div><span>每股盈利 EPS</span><b>'+(c.eps>0?'RM'+c.eps.toFixed(2):'亏损 RM'+Math.abs(c.eps).toFixed(2))+'</b></div><div><span>P/E 市盈率</span><b>'+(pe?pe.toFixed(1)+' 倍':'亏损，没有')+'</b></div><div><span>股息率</span><b>'+c.div.toFixed(1)+'%</b></div><div><span>营收增长(今年)</span><b class="'+(c.g>=0?'up':'dn')+'">'+pct(c.g,0)+'</b></div><div><span>净利率</span><b class="'+(c.mg>=0?'up':'dn')+'">'+c.mg+'%</b></div><div><span>ROE</span><b class="'+(c.roe>=0?'up':'dn')+'">'+c.roe+'%</b></div><div><span>负债比 D/E</span><b>'+(c.sec==='bank'?'银行不适用':c.de.toFixed(1)+' 倍')+'</b></div></div>'+
-    '<div class="sub">今年营收 RM'+Math.round(c.rev).toLocaleString('en-MY')+' 百万，净利约 RM'+np.toLocaleString('en-MY')+' 百万</div><h3>营收走势</h3>'+revBars(c)+'</div>'+
+    (df.flags?flagsHTML(c):'')+'<div class="sub">今年营收 RM'+Math.round(c.rev).toLocaleString('en-MY')+' 百万，'+(np<0?'亏损约 RM'+Math.abs(np).toLocaleString('en-MY'):'净利约 RM'+np.toLocaleString('en-MY'))+' 百万</div><h3>营收走势</h3>'+revBars(c)+'</div>'+
     '<div class="card lesson" style="margin-top:12px"><h3>近60个交易日走势</h3>'+chartSVG(ser)+'<div class="sub">近60日最高 RM'+Math.max.apply(null,ser.p).toFixed(2)+'，最低 RM'+Math.min.apply(null,ser.p).toFixed(2)+'。蓝线是股价，虚线是20日均线。现在：<b>'+trTxt+'</b>。走势只代表最近的情绪，不代表未来。</div></div>'+
     '<div class="card lesson" style="margin-top:12px"><h3>📰 最新新闻</h3><p style="margin:0">'+esc(c.news.t)+'</p><div class="sub">新闻可能真的改变业绩，也可能只是噪音。先问：它会不会改变公司以后赚钱的能力？</div></div>'+
     '<div class="row" style="margin-top:12px">'+(on?'<button class="btn alt" id="tog">从组合移出</button>':'<button class="btn" id="tog"'+(full?' disabled style="opacity:.5"':'')+'>加入我的组合</button>')+'<button class="btn alt" id="bk2">回到列表</button>'+(full?'<span class="sub">组合已有'+MAXP+'只，先移出一只。</span>':'')+'</div>';
@@ -944,33 +980,37 @@ function stockLevel(l){
     $('#tog').onclick=function(){var k=picks.indexOf(c.id);if(k>-1)picks.splice(k,1);else if(picks.length<MAXP)picks.push(c.id);board();};
   }
   function run(){
-    setAt('stock','stock',picks.length,MAXP);window.scrollTo(0,0);
+    setAt('stock','stock',picks.length,diff);window.scrollTo(0,0);
     var res={},tot=0;
-    list.forEach(function(c){res[c.id]=stockCalc(c,sc,sers[c.id]);tot+=res[c.id].ret;});
+    list.forEach(function(c){res[c.id]=stockCalc(c,sc,sers[c.id],df);tot+=res[c.id].ret;});
     var idx=tot/list.length,port;
     if(picks.length){port=0;picks.forEach(function(id){port+=res[id].ret;});port/=picks.length;}else port=3;
-    var alpha=port-idx,st=(alpha>=4&&picks.length>=2)?3:(alpha>=0?2:1);
-    if(picks.length===1&&alpha>=4)st=2;
+    var alpha=port-idx,st=(alpha>=df.s3&&picks.length>=2)?3:(alpha>=df.s2?2:1);
+    if(picks.length===1&&alpha>=df.s3)st=2;
+    var gain=Math.round((15+st*10)*df.mult);
     var fin=Math.round(CAP*(1+port/100)),pl=S.plays=S.plays||{},p0=pl.stock||(pl.stock={p:0,c:0,t:0});
     p0.p++;p0.t++;if(alpha>=0)p0.c++;
-    S.stars.stock=Math.max(S.stars.stock||0,st);addCoins(15+st*10);save();
+    S.sdiff=S.sdiff||{};S.sdiff[diff]=Math.max(S.sdiff[diff]||0,st);S.stars.stock=Math.max(S.stars.stock||0,st);addCoins(gain);save();
+    var nMine=list.filter(function(c){return MINES[c.id];}).length,hitMine=picks.filter(function(id){return MINES[id];}).length,swept=picks.length>0&&hitMine===0;
+    if(swept){addCoins(10);save();}
     var rows=list.map(function(c){
       var r=res[c.id],on=picks.indexOf(c.id)>-1;
-      return '<div class="mini" style="'+(on?'border-color:var(--mint)':'')+'"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>'+esc(c.n)+(on?' <span class="tag g">你买了</span>':'')+'</b><b class="'+(r.ret>=0?'up':'dn')+'">'+pct(r.ret)+'</b></div><div class="sub" style="font-size:.88rem">'+esc(stockWhy(c,r,sc))+'</div></div>';
+      return '<div class="mini" style="'+(on?'border-color:var(--mint)':'')+'"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>'+esc(c.n)+(on?' <span class="tag g">你买了</span>':'')+(MINES[c.id]?' <span class="tag y">⚠️ 地雷股</span>':'')+'</b><b class="'+(r.ret>=0?'up':'dn')+'">'+pct(r.ret)+'</b></div>'+(MINES[c.id]?'<div class="sub" style="font-size:.88rem"><b>地雷原因：</b>'+esc(MINES[c.id])+'</div>':'')+'<div class="sub" style="font-size:.88rem">'+esc(stockWhy(c,r,sc))+'</div></div>';
     }).join('');
     var tips=[];
+    tips.push(swept?'排雷成功！这一轮的'+nMine+'只地雷股你全部避开了，+10 金币。':(picks.length?'这一轮有 '+nMine+' 只地雷股，你买了其中 '+hitMine+' 只。地雷股有时候也会涨，但长期来看风险太大，先排除它们，再挑好的。':'这一轮有 '+nMine+' 只地雷股，记得下次先把它们排除。'));
     if(!picks.length)tips.push('你选择了全部放定存。稳，但可能错过机会；定存的回报永远不会特别高。');
     if(picks.length===1)tips.push('只买了1只：赢了可能是运气，输了伤害也最大。分散到2到3只不同行业，波动会小很多。');
     if(picks.some(function(id){return list.filter(function(c){return c.id===id;})[0].sec==='hype';}))tips.push('你买了故事股。它像彩票，可能大赢也可能大输，不适合放大量资金。');
     var secs={};picks.forEach(function(id){var s=list.filter(function(c){return c.id===id;})[0].sec;secs[s]=(secs[s]||0)+1;});
     if(Object.keys(secs).some(function(k){return secs[k]>=2;}))tips.push('你的组合里有同一行业的股票，一起涨一起跌，分散效果有限。');
-    app.innerHTML=bar(l.ico+' 12个月后')+'<div class="card" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px">'+pig(alpha>=0?'happy':'sad',96)+'<h2>'+(picks.length?'你的组合':'定存')+' '+pct(port)+'</h2><div>RM'+CAP.toLocaleString('en-MY')+' → <b>RM'+fin.toLocaleString('en-MY')+'</b></div><div class="sub">这6间公司的平均是 '+pct(idx)+'；你'+(alpha>=0?'跑赢':'跑输')+'平均 '+Math.abs(alpha).toFixed(1)+' 个百分点</div>'+starsHTML(st)+'<div class="chip">+'+(15+st*10)+' 金币</div></div>'+
+    app.innerHTML=bar(l.ico+' 12个月后')+'<div class="card" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px">'+pig(alpha>=0?'happy':'sad',96)+'<h2>'+(picks.length?'你的组合':'定存')+' '+pct(port)+'</h2><div>RM'+CAP.toLocaleString('en-MY')+' → <b>RM'+fin.toLocaleString('en-MY')+'</b></div><div class="sub">这6间公司的平均是 '+pct(idx)+'；你'+(alpha>=0?'跑赢':'跑输')+'平均 '+Math.abs(alpha).toFixed(1)+' 个百分点</div>'+starsHTML(st)+'<div class="chip">'+df.ico+' '+df.n+'　+'+gain+' 金币</div></div>'+
     '<div class="card lesson" style="margin-top:12px"><h3>这一年发生了什么</h3><b>'+esc(sc.n)+'</b><p style="margin:4px 0 0">'+esc(sc.ex)+'</p></div>'+
     '<div class="card lesson" style="margin-top:12px"><h3>每间公司的结果和原因</h3><div style="display:flex;flex-direction:column;gap:10px">'+rows+'</div></div>'+
     (tips.length?'<div class="note" style="margin-top:12px"><b>小猪提醒</b><br>'+tips.map(esc).join('<br>')+'</div>':'')+
     '<p class="sub" style="font-size:.85rem">每一轮都有随机成分，所以一次赢或输都不代表你的功力。多玩几轮，看你的选股方法稳不稳。</p>'+
-    '<div class="row" style="margin-top:8px"><button class="btn" id="again">再来一轮</button><button class="btn alt" id="map">回地图</button></div>';
-    wireBack();$('#again').onclick=newRound;$('#map').onclick=home;
+    '<div class="row" style="margin-top:8px"><button class="btn" id="again">再来一轮</button><button class="btn alt" id="chd">换难度</button><button class="btn alt" id="map">回地图</button></div>';
+    wireBack();$('#again').onclick=newRound;$('#chd').onclick=pickDiff;$('#map').onclick=home;
   }
   intro();
 }
@@ -1307,18 +1347,20 @@ var EV=[
 
 var ASSET=[['定存/货币基金','var(--sky)',0],['政府债券(MGS/Sukuk)','var(--lav)',0.8],['马股蓝筹','var(--mint)',1],['美股科技','var(--pink)',2],['黄金','var(--sun)',1.5]];
 var DECOY=[
-'某财经博主：现在是「史上最佳买点」，不买会后悔。',
-'朋友群里有人说他全仓某只股票，赚翻了。',
-'一位分析师预测大市将创新高，另一位却警告即将大跌。',
-'有媒体标题写着「专家：下半年很难说」。',
-'某基金经理表示会「保持谨慎，等待更明确的信号」。',
-'社交媒体上有人说有内幕消息，但没人说得出出处。',
-'最近的经济数据好坏参半。',
-'有机构上调了预测，也有机构下调了预测。',
-'电视节目请来的嘉宾，两个说会涨，一个说会跌。',
-'某券商发来「强烈建议买入」的宣传邮件。',
-'市场情绪指数停在中间，没有明显方向。',
-'一位资深投资者说：「短期涨跌我不预测。」'
+'茶餐室的阿叔说：「我听朋友的朋友讲，下个月一定大涨。」',
+'妈妈群里有人转发「稳赚不赔」的投资课程广告。',
+'WhatsApp 群里有人说他表哥在银行做事，知道「内幕」。',
+'同事午餐时说，他昨晚梦到某只股票涨停，打算今天重仓。',
+'TikTok 上有人说「这个月不买就亏大了」，视频有三百万观看。',
+'Telegram 群里有人喊单：「今天这只必涨，快跟！」',
+'邻居说他买的股票赚了一倍，劝你也快点买。',
+'亲戚在聚会上说：「现在不买，以后就买不起了。」',
+'某财经网红发文：「这次跟以前不一样，这次不会跌。」',
+'朋友说他把股票全卖了，因为「感觉不太对」，但说不出原因。',
+'咖啡店里两个人在争论该买什么，各说各话。',
+'朋友把赚到的钱晒在 Instagram 上，你看了有点心痒。',
+'保险业务员传来讯息，说他的储蓄计划「比银行好很多」。',
+'有人说看了星座运势，这个月特别适合投资。'
 ];
 function simLevel(l){
   var N=ASSET.length,ROUNDS=8,FEE=0.01;
@@ -1329,11 +1371,9 @@ function simLevel(l){
   function norm(a){var t=0,i;for(i=0;i<a.length;i++)t+=a[i];return t?a.map(function(x){return x/t;}):[1,0,0,0,0];}
   function round(){
     var e=EV[pool[r]];S.seen[pool[r]]=1;save();setAt('sim','sim',r+1,pool.length);
-    var hidden=Math.random()<(e.c==='历史'?0.15:0.3),lines;
-    if(hidden)lines=['这一季没有明显线索，没人说得准市场的下一步。'];
-    else{var d=shuffle(DECOY).slice(0,2);lines=shuffle([e.clue,d[0],d[1]]);}
+    var d=shuffle(DECOY).slice(0,2),lines=shuffle([{t:e.clue,real:1},{t:d[0]},{t:d[1]}]);
     app.innerHTML=bar(l.ico+' '+l.name)+'<div class="card lesson"><div class="qhead">'+pig('think',72)+'<div><b>第 '+(r+1)+' / '+pool.length+' 季</b> <span class="tag '+(e.c==='历史'?'':'b')+'">'+(e.c==='历史'?'🕰️ 历史重演':e.c)+'</span><br><span class="sub">目前资产 <b style="color:var(--ink)">'+rm(val)+'</b></span></div></div>'+
-      '<div class="qctx"><b>🔍 线索与噪音：哪一条才可靠？</b><ul style="margin:6px 0 0;padding-left:1.2em">'+lines.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul></div>'+
+      '<div class="qctx"><b>🔍 这一季你听到的消息</b><div class="sub" style="margin-top:2px">📊 是查得到的数据和新闻，可以当依据；💬 只是路边听来的闲话，没有证据，当作气氛就好。</div><ul style="margin:6px 0 0;padding-left:1.2em;list-style:none">'+lines.map(function(x){return '<li>'+(x.real?'📊 ':'💬 ')+x.t+'</li>';}).join('')+'</ul></div>'+
       '<p class="sub" style="margin:0">滑杆是你上次的配置，不想动就直接确认，不用花换仓成本。每次调整配置，要付约 1% 的交易成本(按换掉的金额算)。每一回合约一个季度，历史事件的数字是教学用的缩放，而且市场有时不照剧本走。</p>'+
       '<div class="alloc">'+ASSET.map(function(a,i){return '<div class="field"><label for="w'+i+'"><span class="dot" style="background:'+a[1]+'"></span>'+a[0]+'</label><input type="range" id="w'+i+'" min="0" max="10" value="'+w[i]+'"><output id="pw'+i+'"></output></div>';}).join('')+'</div>'+
       '<div class="split" id="sp" aria-hidden="true"></div><p class="sub" id="turn" style="margin:0"></p>'+
@@ -1344,9 +1384,9 @@ function simLevel(l){
       $('#sp').innerHTML=sp;
       if(prev){var tv=0;for(i=0;i<N;i++)tv+=Math.abs(n[i]-prev[i]);tv/=2;$('#turn').textContent='换仓约 '+(tv*100).toFixed(0)+'%，预计成本 '+rm(val*tv*FEE)+'。';}else $('#turn').textContent='第一次配置不收成本。';}
     for(var i=0;i<N;i++)$('#w'+i).oninput=upd;upd();
-    $('#ok').onclick=function(){reveal(e,hidden);};
+    $('#ok').onclick=function(){reveal(e);};
   }
-  function reveal(e,hidden){
+  function reveal(e){
     var n=norm(w),i,tv=0;
     if(prev){for(i=0;i<N;i++)tv+=Math.abs(n[i]-prev[i]);tv/=2;}
     var fee=val*tv*FEE;fees+=fee;prev=n;maxw.push(Math.max.apply(null,n));
@@ -1360,7 +1400,7 @@ function simLevel(l){
       (surprise?'<div class="note"><b>⚠️ 意外：</b>这一季市场的反应，和大多数人的预期相反。投资里常有这种时候，所以才需要分散。</div>':'')+
       '<div class="chips">'+ASSET.map(function(a,k){return '<span class="rc '+(rets[k]>=0?'up':'dn')+'">'+a[0]+' '+pct(rets[k])+'</span>';}).join('')+'</div>'+
       '<div class="fb '+(good?'ok':'no')+'"><b>你的组合这一季 '+pct(net)+'</b>（'+rm(before)+' → '+rm(val)+'）'+(fee>0?'，其中换仓成本 '+rm(fee):'')+(good?'，+3 金币':'')+'<br>'+(surprise?'（下面的解释，是市场「照剧本走」时的正常反应。）<br>':'')+e.why+'</div>'+
-      '<div class="tip">'+(hidden?'这一季没有线索，没人知道会发生什么。没有信息的时候，分散配置通常比下重注更安全。':'<b>真正可靠的线索是：</b>'+e.clue+' 其他几条是常见的噪音，听起来有道理，却没有证据。')+'</div>'+
+      '<div class="tip"><b>📊 这一季真正的依据是：</b>'+e.clue+'<br>💬 路边消息只是气氛，听起来有道理，却没有证据，不该拿来下注。</div>'+
       '<div class="row"><button class="btn" id="nx">'+(r+1<pool.length?'下一季 →':'看总结')+'</button></div></div>';
     wireBack(home);
     $('#nx').onclick=function(){r++;if(r<pool.length)round();else end();};
