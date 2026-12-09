@@ -1,0 +1,1141 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>小猪财商乐园</title>
+<meta name="claude:search" content="一个可爱的小猪主题财经入门游戏，适合完全没有金融背景的初学者。玩家翻词汇卡、判断新闻对股价的影响、读懂分析师目标价、理解央行利率与鹰派鸽派、计算车贷房贷月供、比较马股与美股，学习识别投资骗局和情绪陷阱，并用模拟投资练习。玩家可以把进度发给朋友，游戏主人能看到玩到哪里。别名：理财小游戏、财经教育游戏、finance quiz game。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=ZCOOL+KuaiLe&display=swap">
+<style>
+/* Layout: one column map of 7 candy-coloured level cards; each level = lesson panel + quiz; pig mascot reacts. */
+:root{
+  --bg:#FFF5F8;--card:#FFFFFF;--ink:#3A2547;--sub:#6F5A7C;--line:#F3D3E0;
+  --pink:#D6336C;--pinkD:#A3214E;--pinkS:#FFE3EE;--onpink:#FFFFFF;
+  --mint:#1E9E7D;--mintD:#137258;--mintS:#D9F7EE;
+  --sun:#E0A100;--sunD:#9C7000;--sunS:#FFF1CF;
+  --sky:#3B7BEA;--skyD:#2557B0;--skyS:#E0ECFF;
+  --lav:#7A55D9;--lavD:#573AA6;--lavS:#EBE3FF;
+  --bad:#D93A50;--badS:#FFE1E5;--good:#1E9E7D;--goodS:#D9F7EE;
+  --display:"ZCOOL KuaiLe","Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --body:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1D1526;--card:#2A1F37;--ink:#F8ECF7;--sub:#C2AECF;--line:#43324F;
+  --pink:#FF86AF;--pinkD:#B8456F;--pinkS:#4A2438;--onpink:#2A1020;
+  --mint:#4FD6B2;--mintD:#238A70;--mintS:#1E4036;
+  --sun:#FFC94A;--sunD:#9C7000;--sunS:#4A3A14;
+  --sky:#7FB0FF;--skyD:#3B62AD;--skyS:#1F3358;
+  --lav:#B79DFF;--lavD:#5E47A8;--lavS:#33295A;
+  --bad:#FF7A8C;--badS:#4F2430;--good:#4FD6B2;--goodS:#1E4036;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1D1526;--card:#2A1F37;--ink:#F8ECF7;--sub:#C2AECF;--line:#43324F;
+  --pink:#FF86AF;--pinkD:#B8456F;--pinkS:#4A2438;--onpink:#2A1020;
+  --mint:#4FD6B2;--mintD:#238A70;--mintS:#1E4036;
+  --sun:#FFC94A;--sunD:#9C7000;--sunS:#4A3A14;
+  --sky:#7FB0FF;--skyD:#3B62AD;--skyS:#1F3358;
+  --lav:#B79DFF;--lavD:#5E47A8;--lavS:#33295A;
+  --bad:#FF7A8C;--badS:#4F2430;--good:#4FD6B2;--goodS:#1E4036;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.65;
+  padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#app{max-width:760px;margin:0 auto;min-width:0}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.25;margin:0;text-wrap:balance}
+h1{font-size:2rem}h2{font-size:1.5rem}h3{font-size:1.15rem}
+p{margin:0 0 .7em}
+button{font-family:inherit;font-size:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.btn{border:0;border-radius:16px;padding:11px 20px;font-weight:700;background:var(--pink);color:var(--onpink);
+  box-shadow:0 4px 0 var(--pinkD);cursor:pointer;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pinkD)}
+.btn.alt{background:var(--card);color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.btn.small{padding:6px 14px;font-size:.9rem;border-radius:12px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px;min-width:0}
+.sub{color:var(--sub)}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.bubble{position:relative;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 14px;flex:1;min-width:0}
+.bubble::before{content:"";position:absolute;left:-9px;top:22px;width:14px;height:14px;background:var(--card);
+  border-left:2px solid var(--line);border-bottom:2px solid var(--line);transform:rotate(45deg)}
+.pig{flex:none;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px) rotate(-2deg)}}
+@media (prefers-reduced-motion:reduce){.pig{animation:none}.btn{transition:none}}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px}
+.chip{background:var(--sunS);border-radius:999px;padding:3px 14px;font-weight:700;font-size:.95rem}
+.prog{height:12px;background:var(--line);border-radius:99px;overflow:hidden;flex:1;min-width:120px}
+.prog>i{display:block;height:100%;background:var(--mint);border-radius:99px;transition:width .4s}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:14px}
+.lv{--c:var(--pink);--cs:var(--pinkS);--cd:var(--pinkD)}
+.lv.sky{--c:var(--sky);--cs:var(--skyS);--cd:var(--skyD)}
+.lv.sun{--c:var(--sun);--cs:var(--sunS);--cd:var(--sunD)}
+.lv.mint{--c:var(--mint);--cs:var(--mintS);--cd:var(--mintD)}
+.lv.lav{--c:var(--lav);--cs:var(--lavS);--cd:var(--lavD)}
+.lvcard{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--cs);border:2px solid var(--c);border-radius:22px;
+  padding:16px;cursor:pointer;box-shadow:0 5px 0 var(--c);transition:transform .1s;min-width:0}
+.lvcard:hover{transform:translateY(-2px)}
+.lvcard:active{transform:translateY(3px);box-shadow:0 2px 0 var(--c)}
+.lvcard .ico{font-size:2rem;line-height:1}
+.lvcard b{font-family:var(--display);font-weight:400;font-size:1.2rem}
+.lvcard span{color:var(--sub);font-size:.9rem}
+.stars{letter-spacing:2px;color:var(--sun);font-size:1.05rem}
+.stars .off{color:var(--line)}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.bar h2{flex:1;min-width:0}
+.lesson{display:flex;flex-direction:column;gap:14px;margin-bottom:18px}
+.lesson h3{color:var(--ink)}
+.note{background:var(--sunS);border-radius:14px;padding:10px 14px;font-size:.95rem}
+.tip{background:var(--skyS);border-radius:14px;padding:10px 14px;font-size:.95rem}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.mini{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:12px 14px;min-width:0}
+.mini h3{margin-bottom:4px}
+.tag{display:inline-block;border-radius:99px;padding:1px 10px;font-size:.8rem;font-weight:700;background:var(--pinkS);color:var(--pink)}
+.tag.g{background:var(--mintS);color:var(--mint)}.tag.b{background:var(--skyS);color:var(--sky)}.tag.y{background:var(--sunS);color:var(--sunD)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tag.y{color:var(--sun)}}
+:root[data-theme="dark"] .tag.y{color:var(--sun)}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:.92rem}
+th,td{border-bottom:2px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-family:var(--display);font-weight:400;font-size:1rem}
+/* quiz */
+.qbox{display:flex;flex-direction:column;gap:14px}
+.qhead{display:flex;align-items:center;gap:12px}
+.qctx{background:var(--bg);border:2px dashed var(--line);border-radius:16px;padding:12px 14px}
+.qtext{font-size:1.12rem;font-weight:700}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 16px;cursor:pointer;box-shadow:0 3px 0 var(--line);font-weight:500}
+.opt:hover:not(:disabled){border-color:var(--sky)}
+.opt.ok{background:var(--goodS);border-color:var(--good)}
+.opt.no{background:var(--badS);border-color:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{border-radius:16px;padding:12px 16px}
+.fb.ok{background:var(--goodS)}.fb.no{background:var(--badS)}
+/* flashcards */
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:4px 14px;cursor:pointer;font-weight:500}
+.tabs button[aria-pressed="true"]{background:var(--pink);border-color:var(--pink);color:var(--onpink)}
+.flash{min-height:230px;background:var(--pinkS);border:2px solid var(--pink);border-radius:24px;padding:22px;cursor:pointer;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:8px;box-shadow:0 5px 0 var(--pink);width:100%}
+.flash .en{font-family:var(--display);font-size:1.9rem;line-height:1.2;overflow-wrap:anywhere}
+.flash .zh{font-size:1.2rem;font-weight:700}
+.flash .hint{font-size:.85rem;color:var(--sub)}
+/* tools */
+.field{display:grid;grid-template-columns:minmax(90px,130px) 1fr minmax(70px,auto);gap:10px;align-items:center}
+.field label{font-weight:700;font-size:.92rem}
+.field output{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--pink);min-width:0}
+input[type=number]{width:100%;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;min-width:0}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.res div{background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:10px 12px}
+.res small{display:block;color:var(--sub);font-size:.8rem}
+.res b{font-size:1.25rem;font-variant-numeric:tabular-nums}
+.split{display:flex;height:18px;border-radius:99px;overflow:hidden;background:var(--line)}
+.split i{display:block;height:100%}
+.fbar{display:grid;grid-template-columns:minmax(90px,150px) 1fr;gap:4px 10px;align-items:center;font-size:.9rem}
+.fbar .t{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:3px}
+.fbar .t i{display:block;height:100%;border-radius:99px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+/* sim */
+.alloc{display:flex;flex-direction:column;gap:12px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.rc{border-radius:12px;padding:6px 12px;font-weight:700;font-variant-numeric:tabular-nums;font-size:.92rem}
+.rc.up{background:var(--goodS);color:var(--good)}.rc.dn{background:var(--badS);color:var(--bad)}
+details.v{border-bottom:2px solid var(--line);padding:8px 0}
+details.v summary{cursor:pointer;font-weight:700;list-style:none}
+details.v summary::-webkit-details-marker{display:none}
+details.v p{margin:6px 0 0;color:var(--sub);font-size:.95rem}
+
+.tierhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:22px 0 10px}
+.lvcard.locked{opacity:.55;cursor:not-allowed;box-shadow:none;background:var(--bg);border-style:dashed}
+.lvcard.locked:hover{transform:none}
+.notice{background:var(--sunS);border-radius:16px;padding:10px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input[type=search]{width:100%;padding:10px 14px;border-radius:99px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+.foot{margin-top:28px;font-size:.82rem;color:var(--sub)}
+@media (max-width:480px){.field{grid-template-columns:1fr auto}.field input[type=range],.field input[type=number]{grid-column:1/-1;order:3}h1{font-size:1.7rem}}
+</style>
+
+<div id="app"></div>
+
+<script>
+(function(){
+"use strict";
+var app=document.getElementById('app');
+var S={coins:0,xp:0,stars:{},learned:{},owned:{},equip:{},seen:{},wrong:{},openAll:false,name:'',nameAsked:0,noShare:false,plays:{},at:null,simBest:null};
+try{var raw=localStorage.getItem('pigfin1');if(raw){var o=JSON.parse(raw);S.coins=o.coins||0;S.stars=o.stars||{};S.learned=o.learned||{};S.xp=o.xp||o.coins||0;S.owned=o.owned||{};S.equip=o.equip||{};S.seen=o.seen||{};S.wrong=o.wrong||{};S.openAll=!!o.openAll;S.name=o.name||'';S.nameAsked=o.nameAsked||0;S.noShare=!!o.noShare;S.plays=o.plays||{};S.at=o.at||null;S.simBest=o.simBest||null;}}catch(e){}
+function save(){try{localStorage.setItem('pigfin1',JSON.stringify(S));}catch(e){}}
+function $(s){return document.querySelector(s);}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function rm(n,d){return 'RM'+Number(n).toLocaleString('en-MY',{minimumFractionDigits:d||0,maximumFractionDigits:d||0});}
+function pct(n,d){return (n>0?'+':'')+n.toFixed(d==null?1:d)+'%';}
+
+/* ---------- mascot ---------- */
+var ITEMS=[
+ {id:'bow',slot:'bow',n:'蓝色蝴蝶结',p:30},
+ {id:'scarf',slot:'neck',n:'薄荷围巾',p:60},
+ {id:'shades',slot:'face',n:'酷炫太阳眼镜',p:90},
+ {id:'grad',slot:'hat',n:'学士帽',p:150},
+ {id:'top',slot:'hat',n:'绅士礼帽',p:200},
+ {id:'wings',slot:'back',n:'天使翅膀',p:300},
+ {id:'crown',slot:'hat',n:'理财之王皇冠',p:450}
+];
+var ACC={
+ wings:'<path d="M24 64 Q-10 52 0 20 Q22 28 34 52Z" fill="#fff" stroke="#BCD6FF" stroke-width="2"/><path d="M76 64 Q110 52 100 20 Q78 28 66 52Z" fill="#fff" stroke="#BCD6FF" stroke-width="2"/>',
+ shades:'<rect x="26" y="39" width="22" height="15" rx="6" fill="#2B2233"/><rect x="52" y="39" width="22" height="15" rx="6" fill="#2B2233"/><path d="M48 45 H52" stroke="#2B2233" stroke-width="3"/><path d="M31 43 L37 43" stroke="#fff" stroke-width="2" opacity=".6" stroke-linecap="round"/><path d="M57 43 L63 43" stroke="#fff" stroke-width="2" opacity=".6" stroke-linecap="round"/>',
+ scarf:'<path d="M22 80 Q50 98 78 80 L80 91 Q50 108 20 91 Z" fill="#2FBF97"/><rect x="66" y="86" width="11" height="20" rx="3" fill="#1E9E7D"/>',
+ bow:'<path d="M74 30 L60 21 L60 39 Z M74 30 L88 21 L88 39 Z" fill="#6CA8FF"/><circle cx="74" cy="30" r="4.5" fill="#3B7BEA"/>',
+ grad:'<path d="M50 5 L84 18 L50 31 L16 18 Z" fill="#2B2233"/><path d="M34 27 V37 Q50 45 66 37 V27 L50 33Z" fill="#3B3047"/><path d="M80 19 V37" stroke="#FFC247" stroke-width="2"/><circle cx="80" cy="39" r="3" fill="#FFC247"/>',
+ top:'<rect x="34" y="-3" width="32" height="26" rx="3" fill="#2B2233"/><rect x="34" y="14" width="32" height="5" fill="#D6336C"/><ellipse cx="50" cy="23" rx="25" ry="5" fill="#2B2233"/>',
+ crown:'<path d="M28 25 L32 5 L41 16 L50 2 L59 16 L68 5 L72 25 Z" fill="#FFC247" stroke="#D99A12" stroke-width="2" stroke-linejoin="round"/><circle cx="32" cy="7" r="2.5" fill="#D6336C"/><circle cx="50" cy="4" r="2.5" fill="#3B7BEA"/><circle cx="68" cy="7" r="2.5" fill="#D6336C"/>'
+};
+function pig(m,size,plain,only){
+  m=m||'happy';size=size||96;
+  var eq=plain?{}:(S.equip||{});
+  if(only){eq={};ITEMS.forEach(function(it){if(it.id===only)eq[it.slot]=only;});}
+  function a(slot){return eq[slot]?ACC[eq[slot]]:'';}
+  var mouth={
+    happy:'<path d="M42 77 Q50 85 58 77" stroke="#3A2547" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+    sad:'<path d="M42 82 Q50 74 58 82" stroke="#3A2547" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+    wow:'<ellipse cx="50" cy="80" rx="4.5" ry="5.5" fill="#3A2547"/>',
+    think:'<path d="M43 79 L57 79" stroke="#3A2547" stroke-width="2.6" stroke-linecap="round"/>'
+  }[m];
+  var eyes=m==='happy'||m==='wow'
+    ?'<circle cx="37" cy="47" r="4.2" fill="#3A2547"/><circle cx="63" cy="47" r="4.2" fill="#3A2547"/><circle cx="38.4" cy="45.6" r="1.4" fill="#fff"/><circle cx="64.4" cy="45.6" r="1.4" fill="#fff"/>'
+    :(m==='sad'?'<circle cx="37" cy="48" r="3.8" fill="#3A2547"/><circle cx="63" cy="48" r="3.8" fill="#3A2547"/><path d="M30 40 L43 43 M70 40 L57 43" stroke="#3A2547" stroke-width="2.2" stroke-linecap="round"/><path d="M33 56 q-2 6 0 9" stroke="#6CA8FF" stroke-width="2.4" fill="none" stroke-linecap="round"/>'
+    :'<circle cx="38" cy="47" r="4" fill="#3A2547"/><circle cx="64" cy="45" r="4" fill="#3A2547"/><path d="M58 37 L70 36" stroke="#3A2547" stroke-width="2.2" stroke-linecap="round"/>');
+  var coin=eq.hat?'':'<circle cx="50" cy="16" r="9" fill="#FFC247" stroke="#D99A12" stroke-width="2"/><text x="50" y="20" font-size="11" font-weight="700" text-anchor="middle" fill="#9C7000" font-family="sans-serif">RM</text>';
+  return '<svg class="pig" width="'+size+'" height="'+size+'" viewBox="0 0 100 100" style="overflow:visible" role="img" aria-label="小猪">'+
+    a('back')+
+    '<path d="M18 38 Q14 14 36 22 Q34 34 28 44 Z" fill="#FF8FB4"/><path d="M82 38 Q86 14 64 22 Q66 34 72 44 Z" fill="#FF8FB4"/>'+
+    '<circle cx="50" cy="56" r="35" fill="#FFB8D0"/>'+
+    '<circle cx="27" cy="62" r="6" fill="#FF7BA5" opacity=".55"/><circle cx="73" cy="62" r="6" fill="#FF7BA5" opacity=".55"/>'+
+    eyes+a('face')+
+    '<ellipse cx="50" cy="63" rx="15" ry="10.5" fill="#FF8FB4"/><ellipse cx="44.5" cy="63" rx="2.6" ry="3.6" fill="#B63B6B"/><ellipse cx="55.5" cy="63" rx="2.6" ry="3.6" fill="#B63B6B"/>'+
+    mouth+a('neck')+a('bow')+a('hat')+coin+
+    '</svg>';
+}
+
+/* ---------- vocabulary ---------- */
+var CATS=['基础','借贷','股市','大环境'];
+var V=[
+['基础','Interest Rate','利率','借钱要付的「价钱」，也是存钱得到的「奖励」，通常用每年百分比表示。','存RM1,000，年利率3%，一年后多RM30。'],
+['基础','Inflation','通货膨胀','整体物价持续上涨，同样的钱买到的东西越来越少。','以前RM5的一碗面，现在要RM7。'],
+['基础','Compound Interest','复利','利息也会再生利息，时间越长越惊人。','RM1,000年报酬5%，20年后约RM2,650。'],
+['基础','Principal','本金','你原本借出或投入的那笔钱，不含利息。','借RM100,000买房，本金就是RM100,000。'],
+['基础','Diversification','分散投资','不把鸡蛋放同一个篮子，降低单一资产出事的伤害。','同时持有存款、马股、美股。'],
+['基础','Liquidity','流动性','资产变成现金的快慢。越快越容易，流动性越高。','户口里的钱最快；房子要卖几个月。'],
+['基础','Risk & Return','风险与回报','想赚得多，通常要承受更大的上下波动。','存款稳但赚得少；科技股可能赚更多也亏更多。'],
+['基础','Emergency Fund','应急金','放在安全、随时能提的钱，应付失业或突发开销，通常准备3到6个月生活费。','车坏了、生病了，不用卖股票救急。'],
+['基础','EPF / KWSP','公积金','马来西亚上班族的强制退休储蓄，雇主和员工每月都要存入。','月薪的一部分每月自动进入EPF户口。'],
+['基础','Rule of 72','72法则','用72除以年报酬率，大约就是本金翻倍所需年数。','年报酬6%，约12年翻倍。'],
+['借贷','OPR','隔夜政策利率','马来西亚国家银行(BNM)定的基准利率，银行之间借钱的参考，会牵动全国的存贷款利率。','OPR降，浮动房贷利率通常跟着降。'],
+['借贷','Base Rate (BR)','基准利率','银行自己的利率基准，跟着OPR走。浮动房贷利率 = BR + 银行加价。','BR 3.0% + 加价 0.9% = 房贷利率 3.9%。'],
+['借贷','Car Loan','车贷','买车向银行借的钱(租购)。2026年6月起，新的租购法令要求改用递减余额和实际利率(EIR)；但过渡期内(最迟到2027年3月底)，你仍可能遇到旧式「平息」合约。','RM80,000车贷，7年。比较时看EIR，不要只看广告上的数字。'],
+['借贷','Housing Loan','房贷','买房向银行借的钱，通常用「递减余额」计息，期限最长约35年。','RM400,000房贷，30年。'],
+['借贷','Installment','月供','每个月固定要还给银行的钱，含本金和利息。','房贷月供RM1,900。'],
+['借贷','Tenure','贷款期限','要还多少年。越长月供越低，但总利息越高。','30年期比20年期月供低，但总利息多。'],
+['借贷','Down Payment','首期','买东西时自己先付的那一部分，其余才向银行借。','房价RM500,000，首期10%=RM50,000。'],
+['借贷','Flat Rate','平息','利息永远按「最初的全部本金」算，不管你已经还了多少。这是旧式车贷的算法，2026年起新法令已改为递减余额，但旧合约和过渡期合约仍可能存在。','借RM100,000、平息4%、5年，利息 = 100,000×4%×5 = RM20,000。'],
+['借贷','Reducing Balance','递减余额','利息按「剩下还没还的本金」算，越还越少。常见于房贷。','还了一半本金，利息也跟着减半。'],
+['借贷','EIR','实际利率','把所有利息成本折算成真正的年利率，才能公平比较不同贷款。','旧式平息3%、7年的车贷，EIR约5.6%。'],
+['借贷','Fixed vs Floating','固定与浮动利率','固定：利率在一段期间不变。浮动：跟着BR/OPR变动，月供可能上下。','OPR降时，浮动利率的月供会降。'],
+['借贷','DSR','负债比','每月所有债务还款占月收入的比例，银行批贷款会看。越高越难过关。','月入RM6,000，每月还债RM2,400，DSR=40%。'],
+['借贷','CCRIS','信用记录','国家银行的贷款信用记录系统，记录你有没有按时还款。','常常迟还款，会影响以后借钱。'],
+['借贷','Refinance','转贷','换一间银行、拿更低利率来还清旧贷款。','旧房贷4.5%，转到3.9%的新银行。'],
+['股市','Stock / Share','股票','公司的一小块所有权。公司赚钱，你可能分到股息或股价上涨；公司不好，股价可能下跌。','买了Maybank的股票，就是Maybank的小股东。'],
+['股市','Bursa Malaysia','马来西亚交易所','马来西亚的股票市场，主要指数是FBM KLCI，由30家大公司组成。','马股在早上9点到下午5点之间交易。'],
+['股市','Dividend','股息','公司把赚到的一部分利润分给股东的钱。','每股派RM0.30，持有1,000股，收到RM300。'],
+['股市','Dividend Yield','股息率','一年股息除以股价，看「持有这只股票每年的现金回报」。','股价RM10，年股息RM0.50，股息率5%。'],
+['股市','Market Cap','市值','股价乘以总股数，代表公司在市场上值多少钱。','股价RM5，有10亿股，市值RM50亿。'],
+['股市','P/E Ratio','市盈率','股价除以每股盈利。可理解为「用现在的价格，买多少年的盈利」。','P/E 15，约等于15年盈利。越高通常代表市场期待越高。'],
+['股市','Earnings / EPS','盈利 / 每股盈利','公司赚的钱。股价看的是未来盈利，所以财报「比预期好或差」才最重要。','财报比分析师预测高，股价常上涨。'],
+['股市','Bull / Bear Market','牛市 / 熊市','牛市：市场长期上涨，大家乐观。熊市：从高点下跌约20%以上，大家悲观。','牛向上顶，熊向下压。'],
+['股市','Target Price (TP)','目标价','研究员估计这只股票未来约12个月的合理价格。','现价RM2，目标价RM2.60，上涨空间30%。'],
+['股市','Buy / Hold / Sell','买入 / 持有 / 卖出评级','研究员对股票的建议：值得买、先拿着不动、或建议卖出。','评级「Buy」+目标价高于现价，才是看好。'],
+['股市','Stop Loss','止损','先决定「跌到哪里就认错卖掉」，避免小亏变大亏。','RM3买入，跌到RM2.70就卖，最多亏10%。'],
+['股市','Take Profit','获利了结','涨到目标就卖出一部分或全部，把账面赚钱变成真的赚钱。','目标价到了，先卖一半。'],
+['股市','ETF','交易所买卖基金','像一篮子股票打包成一只，一次买到很多公司，适合新手分散风险。','买一只追踪S&P 500的ETF，等于买了500家美国公司。'],
+['股市','IPO','首次公开募股','私人公司第一次让大众买它的股票，正式上市。','公司上市，大家可以在交易所买卖它的股。'],
+['股市','Blue Chip','蓝筹股','规模大、历史久、比较稳定的大公司股票。','Maybank、Public Bank、Tenaga。'],
+['股市','Short Selling','沽空','先借股票来卖，等跌了再买回还，靠下跌赚钱。风险很大，新手先别碰。','看跌某股，先卖后买。'],
+['股市','Volatility','波动率','价格上下起伏的程度。波动大，赚和亏都可能很快。','科技股一天涨跌5%很常见。'],
+['股市','Rights Issue','供股','公司向现有股东发行新股筹钱。股份变多，每股价值可能被稀释。','公司要扩张，邀请股东用折扣价买新股。'],
+['股市','Lot','手','马股一手(lot)通常是100股。','买1 lot = 100股。'],
+['大环境','Central Bank','央行','管理货币和利率的机构。马来西亚是BNM，美国是联储局(Fed)。','BNM调OPR，Fed调联邦基金利率。'],
+['大环境','FOMC','联邦公开市场委员会','美联储决定利率的会议，每年约8次，全球市场都盯着看。','会后一句话，全球股市可能大涨大跌。'],
+['大环境','Hawkish','鹰派','优先对抗通胀，倾向加息或让利率维持高位。对股市通常偏压力。','官员说「利率要高更久」。'],
+['大环境','Dovish','鸽派','优先保增长和就业，倾向降息或放松。对股市通常偏利好。','官员说「准备好降息支持经济」。'],
+['大环境','Rate Hike / Cut','加息 / 降息','央行调高或调低基准利率。加息让钱变贵，降息让钱变便宜。','OPR降0.25%。'],
+['大环境','Quantitative Easing (QE)','量化宽松(放水)','央行印钱买债券，把更多钱注入市场，利率压低，资产价格容易上升。','2020年疫情时，美联储大规模QE。'],
+['大环境','Quantitative Tightening (QT)','缩表(收水)','央行减少持有的债券，让市场的钱变少，通常压低资产价格。','和QE相反。'],
+['大环境','GDP','国内生产总值','一个国家一年生产的所有商品和服务总值，用来看经济增长快慢。','GDP增长5%，经济比去年大5%。'],
+['大环境','CPI','消费者物价指数','衡量物价涨幅的主要数据，也就是通胀的成绩单。','CPI高于预期，市场担心央行加息。'],
+['大环境','Recession','经济衰退','经济持续萎缩、失业上升、企业盈利下降。','股市常提前下跌。'],
+['大环境','Bond Yield','债券收益率','买债券每年的回报率。债券收益率升高，股票相对没那么吸引。','美国10年期国债收益率是全球资产定价的锚。'],
+['大环境','Exchange Rate (MYR/USD)','汇率','一种货币换另一种货币的价格。美元强，林吉特通常相对弱。','1美元换4.5令吉，变成换4.7令吉，就是令吉贬值。'],
+['大环境','Safe Haven','避险资产','市场恐慌时大家想躲进去的资产，例如黄金、美元、美国国债。','战争消息出来，黄金上涨。'],
+['大环境','Soft Landing','软着陆','通胀降下来了，经济却没有崩，是央行最理想的结局。','加息后通胀回落，失业率仍低。'],
+['大环境','Risk-on / Risk-off','风险偏好 / 避险','Risk-on：大家敢买股票。Risk-off：大家怕了，卖股票去买安全资产。','恐慌时，钱从科技股流向债券和黄金。']
+].map(function(a){return {c:a[0],t:a[1],z:a[2],d:a[3],e:a[4]};});
+
+/* ---------- quiz data ---------- */
+var UDF=['📈 上涨','📉 下跌','↔️ 差不多'];
+var NEWS=[
+{q:'新闻：某手套公司被爆出产品质量问题，客户开始大量退货。这家公司的股价短期内会？',o:UDF,a:1,fix:1,why:'退货会让未来的订单和盈利变少。股价反映的是「对未来盈利的预期」，所以坏消息出来时，大家先卖为妙。'},
+{q:'新闻：财报显示公司盈利增长10%，但分析师本来预测会增长25%。股价会？',o:UDF,a:1,fix:1,why:'股价看的是「比预期好还是差」，不是「好不好」。增长10%听起来不错，但低于市场期待，所以反而可能跌。'},
+{q:'新闻：公司盈利远远超过分析师预测，还上调了未来展望。股价通常会？',o:UDF,a:0,fix:1,why:'「超预期」(beat expectations)是股价上涨的经典理由，而且展望上调代表未来盈利也会更好。'},
+{q:'新闻：公司拿到RM5亿的新合约，而它全年营业额只有RM2亿。股价通常会？',o:UDF,a:0,fix:1,why:'合约相对公司规模很大，会明显增加未来收入，市场通常会兴奋。判断新闻时，要看「这个数字相对公司有多大」。'},
+{q:'新闻：公司宣布增发大量新股向市场筹钱(placement)。股价短期内通常会？',o:UDF,a:1,fix:1,why:'新股变多，每个股东手上的那一份被稀释，所以短期常下跌。除非筹到的钱会用来做很赚钱的事，市场才会买单。'},
+{q:'消息：谣言说某公司会被收购，股价冲高。几天后公司公开澄清「没有这回事」，股价会？',o:['继续冲高','跌回原来水平附近','永远停在高位'],a:1,fix:1,why:'谣言推高的价格没有基本面支撑，谣言破灭后，价格常常打回原形。这也是为什么不要只因为传闻就追高。'},
+{q:'新闻：公司大股东和董事在高位连续大量卖出自己的股份。这通常被视为？',o:['正面信号','负面信号','完全没意义'],a:1,fix:1,why:'最了解公司的人在卖，市场会猜测他们认为股价偏贵或前景不妙。当然不一定准，但通常是警讯。'},
+{q:'一家体质很好的公司，某天整个市场因为恐慌大跌5%。这家好公司的股价？',o:['几乎不受影响','很可能也跟着下跌','一定逆势上涨'],a:1,fix:1,why:'这叫系统性风险。大市恐慌时，好公司也会被一起卖。好公司的优势是通常恢复得比较快。'},
+{q:'你持有一只股票，公司宣布派息每股RM0.20。到了「除息日」当天，股价理论上会？',o:['上涨RM0.20','下跌约RM0.20','完全不变'],a:1,fix:1,why:'除息日之后买进的人拿不到这笔股息，所以股价会按股息金额往下调整。派息是把公司的钱分给你，不是凭空多出来的钱。'},
+{q:'新闻：某连锁餐厅被爆食品安全问题，社交媒体一片抵制声。一个月后事件慢慢平息，股价最可能？',o:['永远回不去','先大跌，之后视生意影响慢慢恢复','比事件前更高'],a:1,fix:1,why:'情绪性的下跌常常比实际影响更大。要看这件事到底有没有长期伤害销量。如果生意没变差，股价常会修复。'}
+];
+var ANALYST=[
+{q:'研究报告：某股现价RM2.00，目标价RM2.60。上涨空间是多少？',o:['20%','30%','26%','60%'],a:1,why:'(2.60 − 2.00) ÷ 2.00 = 30%。公式：上涨空间 = (目标价 − 现价) ÷ 现价。'},
+{q:'报告写「Buy，目标价RM5.00」，但现价已经是RM4.90。你该怎么想？',o:['评级是Buy，所以闭眼买','上涨空间只剩约2%，要小心：可能已经涨完了','马上卖掉所有股票'],a:1,why:'Buy评级要配合「上涨空间」一起看。只有2%的空间，赚不到什么，还要承担下跌风险。'},
+{q:'研究员给某股评级「Sell」，目标价RM3.00，现价RM4.00。意思是？',o:['研究员认为现在偏贵，合理价比现价低','研究员认为会涨到RM4.00以上','研究员没有意见'],a:0,why:'目标价低于现价，代表研究员认为被高估。Sell(或Underperform)就是不看好。'},
+{q:'你RM3.00买入，止损设RM2.70，目标价RM3.90。风险回报比大约是？',o:['1 : 1','1 : 3','3 : 1'],a:1,why:'最多亏RM0.30，目标赚RM0.90，所以亏1赚3。好的交易计划，赚的空间要大过亏的空间。'},
+{q:'三家投行给同一只股票的目标价分别是RM3、RM4.50、RM6。这说明什么？',o:['分析师都算错了','大家对这家公司的未来分歧很大，不确定性高','应该选最高那个'],a:1,why:'目标价分歧大，说明盈利预期的不确定性高。不要只信一份报告，多比较几家，再自己判断。'},
+{q:'股价到了研究员的目标价，你应该？',o:['一定要卖光','自己判断：可以先卖一部分，或检查是否有新的好消息使目标价被上调','一定要继续买'],a:1,why:'目标价是参考，不是命令。到了目标价可以部分获利了结，再观察。'},
+{q:'为什么买入评级的股票有时候还是会跌？',o:['因为研究员都是骗人的','目标价是估计，不是保证。大环境或盈利不如预期时，都可能不涨反跌','因为评级永远不准'],a:1,why:'研究员的预测建立在很多假设上，假设变了(例如央行加息、经济变差)，结论就会变。'},
+{q:'一般来说，研究报告里「Sell」评级比「Buy」评级？',o:['更常见','比较少见','一样多'],a:1,why:'很多机构不愿得罪上市公司，所以Sell评级比较少。所以看到Sell或「Hold并调低目标价」，要特别认真看原因。'}
+];
+var MACRO=[
+{q:'美联储(Fed)意外宣布加息。对高估值的科技成长股，通常是？',o:UDF,a:1,fix:1,why:'利率越高，未来的盈利折算成今天的价值越低，高估值的成长股最受影响。同时债券收益率变高，也会吸引走一部分股票的资金。'},
+{q:'BNM降低OPR。一个用浮动利率的房贷，月供通常会？',o:['上升','下降','不变'],a:1,fix:1,why:'OPR降，银行的基准利率(BR)会跟着降，浮动房贷的利率也降，月供就减少。'},
+{q:'公布的通胀数据比预期高很多，市场开始担心央行会加息。股市通常会？',o:UDF,a:1,fix:1,why:'通胀高，央行为了压通胀会加息，钱变贵，股市估值被压低。所以有时候「通胀数据好」对股市反而是坏事。'},
+{q:'央行官员被形容为「鹰派」。他们最可能说？',o:['「通胀还没压下来，利率要维持高位更久」','「我们准备大幅降息帮助经济」','「股市该涨了」'],a:0,why:'鹰派(hawk)像老鹰盯着通胀，倾向收紧。鸽派(dove)比较温和，倾向放松。'},
+{q:'央行官员被形容为「鸽派」。市场通常的反应是？',o:['股市容易上涨，因为市场预期利率会降','股市一定下跌','汇率一定贬值'],a:0,why:'鸽派代表利率可能降，钱会更便宜，股票等资产通常受惠。'},
+{q:'美国央行大幅加息，美元走强。对林吉特，通常会？',o:['走强','走弱','没关系'],a:1,why:'美元利率高，资金会往美国流，换美元的人变多，美元升、林吉特相对贬值。对进口商品多的国家，物价会变贵。'},
+{q:'央行启动「QE」(俗称放水)，市场上的钱会？',o:['变多，资产价格容易上升','变少，资产价格容易下跌','没变化'],a:0,why:'QE是央行买债券、把钱注入市场，利率下压，钱到处找去处，股票、房地产等资产容易上涨。'},
+{q:'美国就业数据比预期强太多，结果股市反而下跌。最可能的原因是？',o:['数据造假','市场担心经济太热，央行不会降息甚至要加息','股民都不喜欢好消息'],a:1,why:'这就是「好消息变坏消息」：经济好会让央行不敢降息，利率维持高，对股市估值不利。'},
+{q:'以下哪一项，最能在「短期」让整个股市同步大涨大跌？',o:['某一间公司换了CEO','央行的利率决定和对未来利率的暗示','一间餐厅新开分店'],a:1,why:'短期内，利率和资金多寡决定了整体估值，所以市场才会这么紧盯央行说话。长期则是企业盈利决定价值。'},
+{q:'BNM降低OPR后，银行定存(FD)的利率通常会？',o:['上升','下降','一定不变'],a:1,why:'基准利率下降，银行付给存款人的利息也会降。借钱的人开心，存钱的人收益减少。'}
+];
+var LOAN=[
+{q:'旧式车贷平息(flat rate)3%、7年。它的实际年利率(EIR)大约是多少？',o:['约3%','约5.6%','约0.5%'],a:1,why:'平息永远按最初的全部本金算，但你每个月都在还本金，真正借用的钱越来越少。所以实际利率差不多是平息的接近2倍。比较贷款，要看EIR。'},
+{q:'RM100,000、平息4%、5年，总利息是多少？',o:['RM4,000','RM20,000','RM10,000'],a:1,why:'平息利息 = 本金 × 利率 × 年数 = 100,000 × 4% × 5 = RM20,000。'},
+{q:'一笔RM400,000、30年、4%的房贷，月供约RM1,910。第一个月的月供里，利息部分大约是多少？',o:['RM300','RM800','RM1,333','RM1,910'],a:2,why:'利息 = 400,000 × 4% ÷ 12 = RM1,333，只有RM577左右是本金。房贷早期还的大多是利息，越到后面本金比例才越高。'},
+{q:'为什么越早提前还房贷，越能省利息？',o:['因为银行会送礼','因为房贷是递减余额计息，早点把本金降下来，之后每个月的利息基数就变小','因为月供会变少'],a:1,why:'递减余额按「剩下的本金」算利息，早期本金大，多还一点本金能省下很长的利息。'},
+{q:'把房贷期限从20年拉长到30年，会怎样？',o:['月供下降，但总利息增加','月供和总利息都下降','月供上升，总利息下降'],a:0,why:'期限越长，每月压力越小，但借用的钱的时间更久，总利息更多。'},
+{q:'首期付得越多，通常？',o:['贷款额变少，总利息也变少','贷款额变多','没有影响'],a:0,why:'首期就是自己先付的钱。自己先付的越多，向银行借的越少，利息越少，也比较容易被批准。'},
+{q:'OPR下降，你的「固定利率」房贷在固定期内，月供会？',o:['马上下降','不变','马上上升'],a:1,why:'固定利率在约定期间内不跟随OPR变动。浮动利率才会跟着变。固定期满后，通常会转为浮动。'},
+{q:'DSR(负债比)是什么？',o:['每月债务还款占月收入的比例','一个人拥有多少股票','银行的利润率'],a:0,why:'银行批贷款会看DSR，如果你已经有很多分期付款(信用卡、车贷)，DSR太高，就不容易获批新贷款。'},
+{q:'同样的价钱，想选更划算的贷款，最应该比较？',o:['谁的广告最好看','实际年利率(EIR)和总利息','月供数字最小的那个'],a:1,why:'月供小可能是因为拉长了期限。要用EIR和总利息一起比较。'}
+];
+var MKT=[
+{q:'想买像英伟达(Nvidia)这类AI芯片龙头，最直接的方式是？',o:['在马股买','在美股买','没办法买'],a:1,why:'这些公司都是美国上市，美股的科技龙头集中，是马股的弱项，也是美股的大优势。'},
+{q:'FBM KLCI里权重最大的行业，通常是？',o:['金融(银行)','人工智能','娱乐'],a:0,why:'马股以银行、电力、种植、电讯等传统行业为主，科技龙头相对少。所以它稳、股息高，但成长故事比较少。'},
+{q:'为什么美股买卖通常「更顺」，更容易以合理价格成交？',o:['因为在美国','市场超大，流动性高，买卖价差小','因为没有税'],a:1,why:'美股每天成交金额巨大，买家卖家多，买卖价差小。马股的中小型股票，有时候想卖却没人买。'},
+{q:'买美股除了股价涨跌，你还多了一个风险是？',o:['汇率风险：美元兑令吉的变化','没有任何额外风险','公司不会派息'],a:0,why:'美股用美元计价。股票涨了5%，但美元对令吉贬值5%，换回令吉就没赚。反过来，美元升值会帮你多赚。'},
+{q:'马股1 lot通常是多少股？',o:['1股','10股','100股'],a:2,why:'马股买卖一手(lot)通常是100股。美股则很多券商可以买零碎股(fractional shares)。'},
+{q:'一般来说，马来西亚人收到美股的股息，会？',o:['全额到手','被扣一部分预扣税(通常约30%)','完全不能收'],a:1,why:'非美国居民收美股股息，一般会被预扣30%的税。因此对「想领股息」的人，有时马股比较直接。税务规定会变动，实际情况请查证最新规则。'},
+{q:'美股隔夜大跌，隔天马股开市时通常会？',o:['完全不受影响','受情绪影响，很可能也一起走弱','一定大涨'],a:1,why:'全球市场彼此牵连，尤其是外资、科技相关和风险偏好。不过马股比较稳，跌幅通常没美股那么大。'},
+{q:'一个新手，最简单的分散投资方式是？',o:['把所有钱买一只热门股','买一只追踪大市指数的ETF','只买最便宜的股票'],a:1,why:'指数ETF一次买到一篮子公司，单一公司出事的伤害被稀释，成本也低。'},
+{q:'喜欢「每年稳定领股息」的人，在马股通常比较会看哪类股票？',o:['高股息的银行、电力、REIT','刚上市的科技股','没有盈利的公司'],a:0,why:'马股有不少成熟、现金流稳定、派息比例高的公司，这是马股的强项之一。'}
+];
+
+/* ---------- extra data ---------- */
+CATS=['基础','借贷','股市','大环境','投资工具','历史危机'];
+V=V.concat([
+['基础','Net Worth','净资产','你拥有的所有资产，减去所有负债后剩下的钱。是衡量财务健康的核心数字。','房子+存款共RM600,000，房贷还剩RM400,000，净资产RM200,000。'],
+['基础','Budget','预算','事先规划每个月的收入要怎么花、怎么存，避免月底才发现钱不见了。','常见做法：必要开销、想要的东西、储蓄投资，先分好比例。'],
+['基础','Opportunity Cost','机会成本','选了A，就放弃了B可能带来的好处。','把RM10,000放在活期户口赚不到什么，就错过了其他可能更好的用途。'],
+['借贷','Credit Card Interest','信用卡利息','信用卡没有全额还清时，剩下的钱会被收很高的利息，年利率远高于房贷和车贷。国家银行的分级规定里，还款记录良好者约不超过15%，其他最高约18%。','只还最低还款额，债务会拖很久。实际费率请以银行最新规定为准。'],
+['借贷','Hire Purchase','租购','马来西亚买车贷款通常是租购合约，还清全部款项之前，车子的拥有权属于银行。租购法令在2025年修订，2026年6月1日生效，取消平息和「78法则」，改用递减余额与EIR。','车贷还清后，才正式属于你。'],
+['借贷','Lock-in Period','锁定期','房贷合约里规定的一段时间，期间提早还清可能要付罚款。','锁定期3年，第2年就还清，可能被罚款。'],
+['借贷','MRTA','房贷保险(MRTA)','万一买房者发生意外(例如身故或永久残疾)，保险公司帮忙还掉剩余房贷，保护家人不被房子拖垮。保额会随着还款递减，受益人是银行；另有MLTA，保额不变，受益人是你的家人。你不一定要买银行推荐的产品。','房贷RM400,000，买MRTA，保障额度会随着还款递减。'],
+['借贷','Stamp Duty','印花税','买房子或做贷款合约时，要付给政府的税。是买房的额外成本之一，不要忘记预留。','买房时除了首期，还要准备印花税、律师费等。'],
+['股市','Limit Order','限价单','你自己指定价格：只有在这个价格或更好时才成交。市价单则是马上以当下市场价成交。','想RM2.00买，就下限价单RM2.00，等价格到了才成交。'],
+['股市','Value vs Growth','价值股与成长股','价值股：价格相对便宜、常有稳定股息。成长股：盈利增长快、市场愿意给高估值。','银行和公用事业偏价值，AI科技偏成长。'],
+['股市','Cyclical vs Defensive','周期股与防御股','周期股跟着经济好坏起伏(汽车、建筑)。防御股比较不受景气影响(食品、医药、电力)。','经济差时，防御股通常跌得比较少。'],
+['股市','Share Buyback','股票回购','公司用自己的钱把股票买回来，减少市场上的股数，让每股盈利上升。','公司回购RM1亿的股票，等于把钱还给长期持股的股东。'],
+['股市','Stock Split','拆股','把1股拆成多股，总价值不变，只是股价变便宜，让更多人买得起。','1拆2：本来RM10的股票变成2股，每股RM5。'],
+['股市','Bonus Issue','红股','公司免费送股给现有股东。股数增加，但每股价格会按比例调整，你的总价值没有凭空增加。','每10股送1股。'],
+['股市','ROE','股东权益回报率','公司用股东的钱，一年赚回多少。越高通常代表公司越会赚钱，但要留意负债是否太高。','ROE 15%：每RM100股东的钱，赚RM15。'],
+['股市','Margin Call','追加保证金通知','用借来的钱买股票，如果股价大跌，券商会要求你补钱，补不出来就强制卖出。','这是杠杆最痛的地方，新手要特别小心。'],
+['大环境','Stagflation','滞胀','经济增长停滞，但物价还在涨，是央行最头痛的状况。降息怕通胀更高，加息怕经济更差。','1970年代的石油危机。'],
+['大环境','Yield Curve Inversion','收益率曲线倒挂','短期债券收益率比长期债券还高，过去常被视为经济衰退的预警信号。','美国2年期收益率高过10年期。'],
+['大环境','Fiscal Policy','财政政策','政府通过花钱和收税来影响经济(与央行的货币政策不同)。','政府派现金援助、提高公共开支、调整税率。'],
+['大环境','Tariff','关税','进口商品要多付的税。关税高，进口商品变贵，会影响出口国家的企业。','美国对某国进口商品加征关税。'],
+['投资工具','Unit Trust','单位信托基金','很多人的钱放在一起，由基金经理管理，投资股票、债券等。门槛低，但要付销售费和管理费。','马来西亚常见的基金公司都有售卖，可以按月定投。'],
+['投资工具','NAV','资产净值','基金每一份(unit)的价值，每天计算一次。','NAV RM1.20，买1,000 unit，价值RM1,200。'],
+['投资工具','Sales Charge & Management Fee','销售费与管理费','买基金时可能要付一次性的销售费，持有期间每年还要付管理费，会慢慢侵蚀回报。','销售费5%，等于一开始就少了5%。'],
+['投资工具','ASB / ASNB','国民投资(ASB)','由国民投资公司(PNB)管理的固定价格基金，价格固定为RM1，历来派息稳定，但只开放给特定对象(土著)，并有投资额度限制。','非土著可看货币市场基金、债券基金作为稳健选择。'],
+['投资工具','MGS','马来西亚政府债券','马来西亚政府发行的债券，风险较低，付固定利息，到期还本金。','10年期MGS收益率是国内利率的重要参考。'],
+['投资工具','Sukuk','伊斯兰债券','符合伊斯兰教义的债券，基于资产或收益分享，不是收取利息。马来西亚的伊斯兰债券市场很大。','政府和公司都会发行。'],
+['投资工具','REIT','房地产投资信托','把商场、办公楼等收租房产的租金收入，大部分分给持有人，在交易所买卖。','股息率通常较高，但利率上升时价格会受压。'],
+['投资工具','Fixed Deposit (FD)','定期存款','把钱存进银行一段时间，利率固定，期间不能随便取出，风险很低。','存RM10,000，3%，一年多RM300。'],
+['投资工具','Money Market Fund','货币市场基金','投资短期、低风险的工具，比活期户口收益好一点，也比较容易提款，适合放短期的钱。','适合放应急金。'],
+['投资工具','PRS','私人退休计划','在EPF之外，自己额外存退休金的基金，有税务优惠(限额)，税务规则以最新公告为准。','适合想多存一份退休金的人。'],
+['投资工具','Dollar-Cost Averaging','定期定额','每个月固定投入一笔钱，价格高就买得少，价格低就买得多，平均成本，也避免一次买在最高点。','每月RM500买指数基金。'],
+['投资工具','Asset Allocation','资产配置','决定你的钱要放在股票、债券、现金、黄金各占多少。研究显示，这比选哪只股票更重要。','稳健：现金和债券多一点；进取：股票多一点。'],
+['历史危机','Asian Financial Crisis 1997','1997亚洲金融风暴','泰铢贬值引发连锁反应，资金从东南亚逃走，令吉、股市和很多亚洲货币大跌。','教训：不要过度借外币债，也不要靠短期热钱。'],
+['历史危机','Capital Controls & Ringgit Peg','资本管制与令吉挂钩','1998年9月，马来西亚限制资金汇出，并把令吉固定在每美元3.80。这个做法当时有很大争议。','令吉后来在2005年取消挂钩。'],
+['历史危机','Subprime Crisis 2008','2008次贷危机','美国房贷违约引发金融系统崩溃，全球股市暴跌，是近代最严重的金融危机之一。','教训：杠杆和高风险产品的危险。'],
+['历史危机','Lehman Brothers','雷曼兄弟破产','2008年9月美国大型投资银行雷曼兄弟破产，引发全球恐慌，银行间不敢互相借钱。','恐慌时几乎所有风险资产都跌。'],
+['历史危机','Dot-com Bubble','互联网泡沫','1990年代末，市场疯狂追捧还没赚钱的网络公司，2000年泡沫破裂，科技股大跌。','教训：再好的故事，也要问价格合不合理。'],
+['历史危机','Black Monday 1987','1987黑色星期一','1987年10月19日，美国股市单日大跌约22%，是历史上最大单日跌幅之一。','后来才建立熔断机制。'],
+['历史危机','COVID Crash 2020','2020新冠股灾','2020年3月疫情恐慌，全球股市几周内暴跌，随后因央行放水和刺激政策大幅反弹。','教训：恐慌时割肉，可能错过反弹。'],
+['历史危机','Bank Run','挤兑','大家同时怕银行倒闭，一起去提款，让本来健康的银行也撑不住。','2023年硅谷银行就是一例。'],
+['历史危机','Contagion','传染效应','一个国家或机构出事，恐慌像瘟疫蔓延到其他市场。','亚洲金融风暴从泰国传到马来西亚、印尼、韩国。'],
+['历史危机','Bailout','纾困','政府或央行出手救助濒临倒闭的银行或企业，避免危机扩大。','2008年美国政府救助多家金融机构。']
+].map(function(a){return {c:a[0],t:a[1],z:a[2],d:a[3],e:a[4]};}));
+
+NEWS=NEWS.concat([
+{q:'新闻：公司CEO突然辞职，只说「个人原因」，没有交代接任人选。股价通常会？',o:UDF,a:1,fix:1,why:'领导层突然变动会带来不确定性，市场最怕「不知道发生什么事」。如果有交代清楚接任计划，冲击会小很多。'},
+{q:'新闻：公司宣布用RM1亿回购自己的股票。股价通常会？',o:UDF,a:0,fix:1,why:'公司拿自己的钱买，等于表示「现在偏便宜」，同时减少市场上的股数，提升每股盈利。'},
+{q:'新闻：审计师对公司年度账目发出「无法表示意见」(disclaimer of opinion)。股价通常会？',o:UDF,a:1,fix:1,why:'审计师表示无法确认账目是否可靠，是严重的警讯。账目如果不可信，其他数字也就不能信，股价常常大跌。'},
+{q:'新闻：大股东提出私有化公司，开价比现价高30%。股价通常会？',o:UDF,a:0,fix:1,why:'股价会往开价靠拢。要留意其他股东是否同意，若交易失败，股价可能回落。'},
+{q:'新闻：某公司将被纳入FBM KLCI成分股。股价通常会？',o:UDF,a:0,fix:1,why:'追踪指数的基金必须买入成分股，带来额外买盘，股价常在消息出来后上涨。反过来被踢出，则可能有卖压。'},
+{q:'新闻：对手公司推出更好也更便宜的产品，市场开始转向。你持有的这家公司，股价短期内会？',o:UDF,a:1,fix:1,why:'竞争加剧意味着市场份额和利润率可能被抢走，市场会下调盈利预期。'},
+{q:'新闻：公司仍然亏损，但亏损比预期小很多，订单也开始回升。股价可能会？',o:UDF,a:0,fix:1,why:'「比预期好」加上「转机」，常带来反弹。股价看的是方向和预期，不只是赚不赚钱。'},
+{q:'新闻：公司最大客户宣布取消30%的订单。股价通常会？',o:UDF,a:1,fix:1,why:'依赖大客户的公司，一旦客户转单，收入会直接受影响，这叫客户集中风险。'},
+{q:'新闻：一家制造商的主要原材料价格大跌30%，而它的产品售价没怎么变。股价可能会？',o:UDF,a:0,fix:1,why:'成本下降，利润率就会提高。但如果同行也跟着降价竞争，这个好处会被削弱。'},
+{q:'新闻：公司宣布改名字和换新Logo，业务和盈利完全没变。股价通常会？',o:UDF,a:2,fix:1,why:'没有改变盈利的新闻，不应该改变公司价值。短期可能有一点情绪波动，很快就会回到基本面。'}
+]);
+
+ANALYST=ANALYST.concat([
+{q:'某股现价RM10，研究员评级Hold，目标价RM8。目标价所暗示的空间是？',o:['上涨20%','下跌20%','没有变化'],a:1,fix:1,why:'(8 − 10) ÷ 10 = −20%。目标价低于现价，代表研究员认为目前偏贵，所以评级Hold，不是Buy。'},
+{q:'研究员用「P/E 15倍 × 预测每股盈利RM0.40」估算目标价，目标价是多少？',o:['RM4.00','RM6.00','RM15.40','RM0.60'],a:1,why:'15 × 0.40 = RM6.00。估值法就是给一个合理的P/E倍数，乘以预测盈利。'},
+{q:'现价RM5，目标价RM5.50，预计一年股息RM0.25。总回报(上涨空间加股息)约是？',o:['5%','10%','15%','20%'],a:2,why:'上涨10% + 股息率5% = 15%。看高股息股，不能只看目标价，要把股息也算进去。'},
+{q:'研究员把某公司的盈利预测上调15%，其他条件不变，目标价通常会？',o:['上调','下调','不变'],a:0,fix:1,why:'目标价通常等于「估值倍数 × 预测盈利」，盈利预测上调，目标价自然跟着调高。'},
+{q:'一份报告用「现金流折现(DCF)」估算目标价，假设公司未来10年每年增长30%。你该怎么看？',o:['假设很乐观，目标价对假设很敏感，要小心','计算出来的，一定正确','不重要，只看评级'],a:0,why:'DCF对假设很敏感，增长率改一点，结果可以差很多。要问：这个假设合理吗？同行做得到吗？'},
+{q:'一家投行同时是某公司IPO的承销商，又发出对这家公司的Buy报告。你应该？',o:['完全相信','留意可能的利益冲突，多参考独立来源','马上卖出'],a:1,why:'研究部门和投行业务有时会有利益关系。报告里一般会披露，投资前多看几个独立来源。'},
+{q:'研究员把一只股票从Buy降为Hold，当天股价通常会？',o:['常下跌','常上涨','一定不变'],a:0,fix:1,why:'下调评级等于表示「没那么看好」，市场常有卖压。但最重要的是看他调降的原因。'},
+{q:'你RM5买入，止损设在10%，止损价是多少？',o:['RM4.00','RM4.50','RM4.90','RM5.50'],a:1,why:'5 × (1 − 10%) = RM4.50。止损是预先决定「最多愿意亏多少」。'},
+{q:'把资金分成3次买入，而不是一次全买，最主要的好处是？',o:['保证赚钱','降低一次买在最高点的风险，也平均成本','交易费用更便宜'],a:1,why:'分批买入不保证赚钱，但可以避免买在最贵的时候，对新手心理压力也比较小。'},
+{q:'把所有钱押在一只Buy评级的股票，和分散买5只股票，哪个风险比较低？',o:['押一只','分散买5只','一样'],a:1,fix:1,why:'即使研究员说Buy，也可能碰到单一公司的突发事件。分散可以降低「一次出事就大伤」的风险。'},
+{q:'报告里写「Top Pick」，意思是？',o:['该机构在这个行业里最看好的首选股票','全市场最好的股票','一定会涨的股票'],a:0,why:'Top Pick是某机构在该行业内的首选，不是保证上涨，仍然要看估值和你的风险承受力。'},
+{q:'报告里写「Reiterate Buy」，意思是？',o:['维持(重申)买入评级','刚改成买入','改成卖出'],a:0,why:'Reiterate是「重申」，评级没有变。要看目标价和盈利预测有没有调整，才知道看法有没有变化。'}
+]);
+
+MACRO=MACRO.concat([
+{q:'美联储降息，但声明说「经济明显变弱」。股市反应可能是？',o:['一定大涨','不一定涨，甚至可能下跌，因为降息是因为经济变差','一定下跌'],a:1,why:'降息有两种：为了让好经济更好(利好)，或因为经济变差而急着救(未必利好)。要看原因，不只看动作。'},
+{q:'「收益率曲线倒挂」常被视为什么信号？',o:['经济衰退的预警','股市大涨的信号','通胀下降的信号'],a:0,why:'短期利率高过长期利率，代表市场预期未来利率会下降(因为经济会变差)。过去它对衰退有不错的预警记录，但不是100%准确。'},
+{q:'美国10年期国债收益率快速上升，对高估值科技股通常是？',o:UDF,a:1,fix:1,why:'无风险的债券收益率升高，未来盈利折现价值变低，高估值的成长股特别受压。'},
+{q:'BNM的利率决议和市场预期一样，维持OPR不变。股市的反应通常是？',o:UDF,a:2,fix:1,why:'消息已经「计入价格」(priced in)，市场早就预期，所以反应通常平淡。真正会引发波动的是「意外」。'},
+{q:'国际油价大涨，对马来西亚的能源公司和国家收入，通常是？',o:['利好','利空','没有关系'],a:0,why:'马来西亚是石油和天然气生产国，油价高对相关公司和国家收入有利。不过油价高也可能推高通胀和补贴支出。'},
+{q:'政府发放大规模现金援助刺激消费，哪类股票通常最先受惠？',o:['零售和消费相关股','与消费无关的重工业股','不会有影响'],a:0,why:'人民手上钱变多，会先花在日常消费，所以零售、食品、餐饮等消费股常较先受惠。'},
+{q:'美国宣布对进口商品大幅加征关税，对出口导向企业通常是？',o:['不利，还可能推高物价','大利好','没有影响'],a:0,why:'关税让出口商品变贵、需求下降，也推高进口国家的物价。贸易战常让市场不安。'},
+{q:'「滞胀」(stagflation)是什么意思？',o:['经济差，通胀却高，央行两难','经济好，通胀低','股市一直涨'],a:0,why:'滞胀是最难处理的情况：降息怕通胀更高，加息又怕压垮经济。这种时候股票和债券常一起表现差，黄金和商品相对好。'},
+{q:'外资大量撤出新兴市场时，令吉通常会？',o:['走强','走弱','没关系'],a:1,why:'外资卖出马股和债券，把令吉换成美元带走，让令吉面临贬值压力。'},
+{q:'市场早就预期央行降息，结果真的降息了，股市却下跌，常被说成？',o:['「买预期，卖事实」，消息已被提前反映','央行骗人','股市不理央行'],a:0,why:'市场总是提前交易预期。当预期变成现实，反而有人获利了结，这叫「买预期，卖事实」。'}
+]);
+
+LOAN=LOAN.concat([
+{q:'信用卡只还「最低还款额」，会发生什么事？',o:['没有任何影响','余额的利息持续累积，债务拖很久，总利息很高','银行会免掉利息'],a:1,why:'最低还款额只比利息多一点点。信用卡利率比房贷和车贷高很多，拖着不全额还清，债务会像滚雪球。'},
+{q:'2026年6月起，马来西亚修订后的租购法令，要求车贷改用什么方式计息？',o:['继续只用平息','递减余额，并用实际利率(EIR)表示','没有任何规定'],a:1,why:'租购(修正)法令取消了平息和「78法则」。银行有过渡期到2027年3月底，期间你仍可能遇到旧式合约。银行也推出善意折扣，让旧合约提前还清时更公平。比较车贷时，请看EIR。'},
+{q:'房贷「锁定期」内提早还清，可能会怎样？',o:['银行送礼','可能被罚款','利息全免'],a:1,why:'锁定期是银行为了保障利息收入。锁定期内提前还清或转贷，常有罚款(常见是还款额的一定比例)。签约前要看清楚条款。'},
+{q:'MRTA(房贷保险)的主要作用是？',o:['让房价上涨','万一发生意外(如身故或永久残疾)，帮忙还清剩余房贷','免掉月供'],a:1,why:'它保护家人不被房子拖垮。保额会随着房贷余额递减，受益人是银行；MLTA则保额不变。你不一定要买银行推荐的产品，可以自己比较。'},
+{q:'房价RM600,000，贷款成数(margin of finance)90%，贷款额是多少？',o:['RM60,000','RM540,000','RM600,000','RM510,000'],a:1,why:'600,000 × 90% = RM540,000，另外的10%(RM60,000)是你自己付的首期。别忘了还有印花税、律师费等。'},
+{q:'月入RM8,000，每月债务还款RM3,200。DSR是多少？',o:['25%','40%','60%'],a:1,why:'3,200 ÷ 8,000 = 40%。DSR越高，银行越觉得你借钱有压力，批贷越难。'},
+{q:'车价RM60,000，付首期RM6,000，要贷款多少？',o:['RM6,000','RM54,000','RM60,000','RM66,000'],a:1,why:'60,000 − 6,000 = RM54,000。首期是自己先付的部分。'},
+{q:'考虑把房贷转到另一间银行(转贷)，最需要比较的是？',o:['新银行的广告','省下的利息，是否大于转贷成本(律师费、印花税、可能的罚款)','转贷一定省钱'],a:1,why:'转贷有成本。要算：每月省多少、几年才回本、旧贷款有没有锁定期罚款。'},
+{q:'你有RM10,000闲钱，同时欠信用卡债RM10,000(年利率约15%至18%)，存款利率约3%。哪个比较划算？',o:['留着存款，慢慢还债','先还信用卡债','都一样'],a:1,why:'还债等于「稳赚」十几个百分点的利息节省，比存款3%高很多。高利率债务通常是最优先要解决的。'},
+{q:'房贷利率 = BR 3.0% + 加价0.9% = 3.9%。若BR降0.25%，新利率是？',o:['3.9%','3.65%','3.4%','4.15%'],a:1,why:'BR降0.25%，利率变成2.75% + 0.9% = 3.65%。这就是OPR和BR下降会让浮动房贷月供降低的原因。'},
+{q:'每月开销RM3,000，建议准备多少应急金？',o:['RM3,000','RM9,000至RM18,000(约3至6个月)','RM100,000'],a:1,why:'应急金是为了失业、医疗等突发情况，不用在不好的时候卖股票或借钱。放在容易取出的地方，例如货币市场基金或活期。'}
+]);
+
+MKT=MKT.concat([
+{q:'Bursa Malaysia的「ACE Market」是什么？',o:['蓝筹股专区','规模较小、成长型公司的市场，风险较高','债券市场'],a:1,why:'ACE Market给较年轻、规模较小的公司上市，潜力可能大，但波动和风险也较高，新手要特别谨慎。'},
+{q:'马来西亚人想买美股，一般需要？',o:['去美国开户','在提供海外交易的券商开户，并填写税务表格(如W-8BEN)','不用开户'],a:1,why:'要找有提供美股交易的券商。W-8BEN是非美国居民申报身份的税务表格，影响股息预扣税。具体流程以券商说明为准。'},
+{q:'S&P 500是500家公司，但买S&P 500的ETF，其实很大比重押注在？',o:['少数几家大型科技公司','所有公司平均','银行'],a:0,why:'S&P 500是按市值加权，市值最大的科技公司占比很高，所以集中度并不低。'},
+{q:'马股REIT的主要吸引力是？',o:['保证价格上涨','把租金收入的大部分分给持有人，股息率通常较高','没有任何风险'],a:1,why:'REIT像「收租」，把大部分收入分出来。但利率上升时价格常受压，空置率上升也会影响收入。'},
+{q:'你持有美股，美元对令吉升值，换回令吉时会？',o:['多赚一些汇差','少赚一些','没有影响'],a:0,why:'美元升值，同样的美元可以换到更多令吉。反过来美元贬值，就会减少回报。'},
+{q:'马股的「T+2」交收，意思是？',o:['买入后第二个交易日完成交收(付款与股票交换)','需要2天才能下单','2%手续费'],a:0,why:'T是交易日，T+2是交易后第二个交易日完成交收。重点是下单到钱和股票真正易手，会有一点时间差。'},
+{q:'美股的「盘前盘后」交易(pre-market / after-hours)，通常是？',o:['成交量少，买卖价差大，价格波动也较大','比正常盘更安全','更便宜'],a:0,why:'流动性低，价差大，一条新闻就可能让价格大幅波动。新手最好在正常交易时间交易，并用限价单。'},
+{q:'马股「Shariah-compliant」股票是什么？',o:['符合伊斯兰教义的股票(业务不涉及赌博、酒、利息等)','只有马来人可以买','只有银行股'],a:0,why:'证券委员会会定期公布符合教义的股票名单，很多本地基金和投资者都会参考。不分种族都可以投资这些股票。'},
+{q:'美股大公司常做大规模「回购」(buyback)，对每股盈利通常有什么影响？',o:['提高每股盈利','降低每股盈利','没有影响'],a:0,why:'公司买回自己的股票，让总股数减少，同样的盈利被更少的股数分摊，每股盈利就提高。'},
+{q:'外资大量净卖出马股，通常会？',o:['股市承压，令吉也可能走弱','股市一定上涨','令吉一定升值'],a:0,why:'外资卖股票，要把令吉换成美元带走。所以外资流向，是观察马股和令吉的重要线索。'},
+{q:'想分散到海外，新手一般比较适合？',o:['全球或美国指数ETF','只买一只最热门的个股','借钱买进口股'],a:0,why:'指数ETF一次分散到很多公司，也比较不容易因一家公司出事而大亏。是新手比较容易上手的起点。'}
+]);
+
+/* ---------- views ---------- */
+var LEVELS=[
+{id:'vocab',ico:'📖',name:'小猪词汇铺',blurb:V.length+'个财经词，翻卡片加小测验',c:''},
+{id:'news',ico:'📰',name:'新闻侦探社',blurb:'这条新闻，股价会涨还是跌？',c:'sky'},
+{id:'analyst',ico:'🎯',name:'研究员报告室',blurb:'目标价、评级、止损怎么读',c:'sun'},
+{id:'macro',ico:'🌍',name:'大环境风向球',blurb:'央行放水、鹰派鸽派，谁影响最大',c:'mint'},
+{id:'loan',ico:'🏠',name:'借贷小屋',blurb:'车贷新规、房贷、月供，自己算一算',c:'lav'},
+{id:'market',ico:'🌏',name:'马股 vs 美股',blurb:'两个市场的性格和差别',c:'sky'},
+{id:'scam',ico:'🚨',name:'防骗雷达',blurb:'投资骗局的红旗信号，大马版',c:'mint'},
+{id:'mind',ico:'🧠',name:'情绪陷阱',blurb:'怕错过、恐慌、贪心，大脑怎么骗你',c:''},
+{id:'sim',ico:'📈',name:'小猪投资团',blurb:'100个情境，有噪音、有换仓成本、有意外',c:'sun'}
+];
+function starsHTML(n){var s='';for(var i=1;i<=3;i++)s+=i<=n?'★':'<span class="off">★</span>';return '<span class="stars" aria-label="'+n+'颗星">'+s+'</span>';}
+function bar(title,back){return '<div class="bar"><button class="btn alt small" id="back">← 返回</button><h2>'+title+'</h2></div>';}
+function wireBack(fn){var b=$('#back');if(b)b.onclick=fn||home;}
+
+var greet=['嗨！我是小钱猪，一起来学赚钱和管钱吧！','今天想先学哪一关？','记住：看懂世界怎么运转，比猜涨跌重要。','赚到的金币，可以去衣橱给我买新衣服哦！'];
+var RANKS=[[0,'见习小猪'],[100,'实习小猪'],[300,'财经学徒猪'],[600,'分析员猪'],[1000,'基金经理猪'],[1600,'投资大师猪'],[2500,'股神猪']];
+function rankInfo(){
+  var x=S.xp||0,cur=RANKS[0],nx=null;
+  for(var i=0;i<RANKS.length;i++){if(x>=RANKS[i][0]){cur=RANKS[i];nx=RANKS[i+1]||null;}}
+  return {name:cur[1],next:nx,pct:nx?Math.min(100,(x-cur[0])/(nx[0]-cur[0])*100):100};
+}
+function addCoins(n){S.coins+=n;S.xp=(S.xp||0)+n;save();}
+
+/* ---------- progress sharing ---------- */
+var CLOUD={db:null,uid:null,ok:false,off:false,owner:false,timer:null,last:'',busy:false};
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+function lvName(id){var l=LEVELS.filter(function(x){return x.id===id;})[0];return l?l.name:(id==='review'?'错题本':String(id||''));}
+function setAt(v,l,q,n){curView=(v==='home')?'home':'other';S.at={v:v,l:l||'',q:q||0,n:n||0,ts:Date.now()};scheduleSync();}
+function atText(a){
+  if(!a||!a.v)return '还没开始';
+  var m={home:'在首页选关卡',lesson:'在看「'+lvName(a.l)+'」的讲解',quiz:'在「'+lvName(a.l)+'」第 '+a.q+' / '+a.n+' 题',sim:'在投资团第 '+a.q+' / '+a.n+' 季',shop:'在小猪衣橱',dict:'在查字典'};
+  return m[a.v]||'—';
+}
+function summary(){
+  var wl={},wt=0;
+  Object.keys(S.wrong||{}).forEach(function(k){var id=k.split(':')[0];wl[id]=(wl[id]||0)+1;wt++;});
+  var mc=LEVELS.filter(function(l){return mastered(l.id);}).length;
+  return {v:1,name:S.name||'',xp:S.xp||0,coins:S.coins||0,rank:rankInfo().name,mastered:mc,levels:LEVELS.length,
+    stars:S.stars||{},plays:S.plays||{},wrong:wl,wrongTotal:wt,learned:Object.keys(S.learned||{}).length,
+    at:S.at?{v:S.at.v,l:S.at.l,q:S.at.q,n:S.at.n}:null,atText:atText(S.at),sim:S.simBest||null};
+}
+function scheduleSync(){
+  if(!CLOUD.ok||CLOUD.off||!S.name||S.noShare)return;
+  clearTimeout(CLOUD.timer);CLOUD.timer=setTimeout(pushNow,4000);
+}
+function pushNow(){
+  if(CLOUD.busy||!CLOUD.ok||CLOUD.off||!S.name||S.noShare)return;
+  var s=summary(),key=JSON.stringify(s);
+  if(key===CLOUD.last)return;
+  CLOUD.busy=true;
+  Promise.resolve().then(function(){return CLOUD.db.doc('players/'+CLOUD.uid).set(Object.assign({},s,{t:Date.now()}));})
+    .then(function(){CLOUD.last=key;CLOUD.busy=false;})
+    .catch(function(e){CLOUD.busy=false;if(e&&(e.code==='invalid_argument'||e.code==='revoked'||e.code==='not_granted'))CLOUD.off=true;});
+}
+function initCloud(){
+  try{
+    if(!window.claude||!window.claude.use)return;
+    var u,cw=null;
+    window.claude.use('user').then(function(x){u=x;if(!u)return null;return u.id();})
+    .then(function(id){CLOUD.uid=id;return u?Promise.all([u.isOwner(),u.canEdit(),u.can('data.write')]):[false,false,null];})
+    .then(function(r){CLOUD.owner=!!(r[0]||r[1]);cw=r[2];return window.claude.use('db');})
+    .then(function(db){CLOUD.db=db;CLOUD.ok=!!(db&&CLOUD.uid&&cw!==false&&!CLOUD.owner);if(curView==='home')home();})
+    .catch(function(){});
+  }catch(e){}
+}
+var curView='home';
+function relTime(t){
+  if(!t)return '';var m=Math.round((Date.now()-t)/60000);
+  if(m<1)return '刚刚';if(m<60)return m+' 分钟前';var h=Math.round(m/60);if(h<24)return h+' 小时前';return Math.round(h/24)+' 天前';
+}
+function makeCode(){
+  var s=summary();s.t=Date.now();
+  return 'PIGv1:'+btoa(unescape(encodeURIComponent(JSON.stringify(s))));
+}
+function shareText(){
+  var s=summary();
+  return '【小猪财商乐园】'+(s.name||'我')+'的进度\n等级：'+s.rank+'　金币：'+s.coins+'\n已掌握 '+s.mastered+' / '+s.levels+' 关　错题 '+s.wrongTotal+' 道\n现在：'+s.atText+'\n'+makeCode();
+}
+function askName(after){
+  app.innerHTML=bar('✏️ 你的名字')+'<div class="card lesson"><p>输入你的名字，朋友才知道这是谁的进度。</p><input type="search" id="nm" maxlength="20" placeholder="例如：小明" aria-label="你的名字" value="'+esc(S.name||'')+'"><p class="sub" style="font-size:.9rem">只会分享：名字、你玩到哪一关、各关的答对率、金币和等级。不会分享其他任何信息。</p><div class="row"><button class="btn" id="nmok">保存</button><button class="btn alt" id="nmno">先不要</button></div></div>';
+  wireBack();
+  $('#nmok').onclick=function(){var v=$('#nm').value.trim();if(!v){$('#nm').focus();return;}S.name=v.slice(0,20);S.noShare=false;S.nameAsked=1;save();scheduleSync();after?after():home();};
+  $('#nmno').onclick=function(){S.nameAsked=1;S.noShare=true;save();home();};
+}
+function shareView(){
+  if(!S.name){askName(shareView);return;}
+  var txt=shareText();
+  app.innerHTML=bar('📨 把进度发给朋友')+'<div class="card lesson"><p>按「复制」，再到 WhatsApp、微信等贴给邀请你的朋友。</p><textarea id="sh" readonly rows="8" style="width:100%;border:2px solid var(--line);border-radius:14px;padding:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:.85rem"></textarea><div class="row"><button class="btn" id="cp">复制</button><span class="sub" id="cpm"></span></div></div>';
+  wireBack();$('#sh').value=txt;
+  $('#cp').onclick=function(){
+    var ta=$('#sh');ta.select();
+    var done=function(){$('#cpm').textContent='已复制！';};
+    try{navigator.clipboard.writeText(txt).then(done,function(){$('#cpm').textContent='请手动全选复制';});}catch(e){$('#cpm').textContent='请手动全选复制';}
+  };
+}
+function playersView(){
+  curView='players';
+  var docs=[],unsub=null,tmr=null;
+  app.innerHTML=bar('👀 玩家进度')+'<div class="card lesson"><div id="st" class="sub"></div><div id="plist" style="display:flex;flex-direction:column;gap:14px"></div></div>'+
+    '<div class="card lesson" style="margin-top:14px"><h3>粘贴进度代码</h3><p class="sub" style="margin:0">朋友没有自动同步时，请他按「发送进度」，再把整段文字贴在这里。</p><textarea id="pc" rows="4" placeholder="把朋友发来的整段文字贴在这里" style="width:100%;border:2px solid var(--line);border-radius:14px;padding:10px;background:var(--bg);color:var(--ink);font:inherit"></textarea><div class="row"><button class="btn" id="imp">导入</button><span class="sub" id="impm"></span></div></div>';
+  wireBack(function(){if(unsub)unsub();clearTimeout(tmr);curView='home';home();});
+  function draw(){
+    var list=docs.slice().sort(function(a,b){return (b.t||0)-(a.t||0);});
+    $('#st').textContent=list.length?('共 '+list.length+' 位玩家'):'还没有玩家的进度。朋友玩过之后，会显示在这里。';
+    $('#plist').innerHTML=list.map(function(p){
+      var rows=LEVELS.concat([{id:'review',ico:'📒',name:'错题本'}]).map(function(l){
+        var pl=(p.plays||{})[l.id],st=(p.stars||{})[l.id]||0,w=(p.wrong||{})[l.id]||0;
+        if(!pl&&!st&&!w)return '';
+        return '<tr><td>'+esc(l.ico+' '+l.name)+'</td><td>'+(l.id==='review'?'':starsHTML(st))+'</td><td>'+(pl?esc(pl.p)+' 次':'')+'</td><td>'+(pl&&pl.t?Math.round(pl.c/pl.t*100)+'%':'')+'</td><td>'+(w?esc(w):'')+'</td></tr>';
+      }).join('');
+      var sim=p.sim?'<div class="sub">投资团最佳：回报 '+esc(Number(p.sim.ret).toFixed(1))+'%，最终 RM'+esc(Math.round(p.sim.final))+'</div>':'';
+      return '<div class="mini"><div class="row" style="justify-content:space-between"><h3>'+esc(p.name||'(未命名)')+(p.manual?' <span class="tag y">手动导入</span>':'')+'</h3><span class="sub">'+esc(relTime(p.t))+'</span></div>'+
+        '<div><b>现在：'+esc(p.atText||'—')+'</b></div>'+
+        '<div class="row" style="margin:6px 0"><span class="chip">'+esc(p.rank||'')+'</span><span class="chip">🪙 '+esc(p.coins)+'</span><span class="chip" style="background:var(--mintS)">掌握 '+esc(p.mastered)+' / '+esc(p.levels)+'</span><span class="chip" style="background:var(--badS)">错题 '+esc(p.wrongTotal||0)+'</span></div>'+sim+
+        (rows?'<div class="tblwrap"><table style="min-width:420px"><thead><tr><th>关卡</th><th>星星</th><th>玩了</th><th>答对率</th><th>错题</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'')+'</div>';
+    }).join('');
+  }
+  draw();
+  if(CLOUD.db){
+    $('#st').textContent='正在读取…';
+    tmr=setTimeout(function(){$('#st').textContent='暂时连不上，可能不是最新的。';},10000);
+    unsub=CLOUD.db.collection('players').onSnapshot(function(snap){clearTimeout(tmr);docs=snap.docs.map(function(d){return Object.assign({_id:d.id},d.data());});draw();},function(){clearTimeout(tmr);$('#st').textContent='读取失败。';});
+  }
+  $('#imp').onclick=function(){
+    var m=/PIGv1:([A-Za-z0-9+\/=]+)/.exec($('#pc').value);
+    if(!m){$('#impm').textContent='找不到进度代码。';return;}
+    var d;try{d=JSON.parse(decodeURIComponent(escape(atob(m[1]))));}catch(e){$('#impm').textContent='代码不完整，请整段复制。';return;}
+    if(!d||typeof d!=='object'||d.v!==1){$('#impm').textContent='看不懂这份代码。';return;}
+    d.manual=true;d.t=Number(d.t)||Date.now();
+    var h=0,nm=String(d.name||'');for(var i=0;i<nm.length;i++)h=(h*31+nm.charCodeAt(i))>>>0;
+    var id='m_'+h.toString(36);
+    $('#impm').textContent='已导入。';$('#pc').value='';
+    if(CLOUD.db){CLOUD.db.doc('players/'+id).set(d).catch(function(){$('#impm').textContent='保存失败。';});}
+    else{docs=docs.filter(function(x){return x._id!==id;});d._id=id;docs.push(d);draw();}
+  };
+}
+
+var TIER={vocab:0,news:0,loan:0,scam:0,mind:0,analyst:1,macro:1,market:1,sim:2};
+var TIERS=[{n:'🌱 新手村',d:'从这里开始'},{n:'🌿 进阶区',d:'新手村掌握3关后解锁'},{n:'🏆 挑战区',d:'进阶区掌握2关后解锁'}];
+function mastered(id){return (S.stars[id]||0)>=2;}
+function tierCount(t){return LEVELS.filter(function(l){return TIER[l.id]===t&&mastered(l.id);}).length;}
+function tierTotal(t){return LEVELS.filter(function(l){return TIER[l.id]===t;}).length;}
+function tierOpen(t){return !!S.openAll||t===0||(t===1&&tierCount(0)>=3)||(t===2&&tierCount(1)>=2);}
+function bankOf(id){return {news:NEWS,analyst:ANALYST,macro:MACRO,loan:LOAN,market:MKT,scam:SCAM,mind:MIND}[id];}
+function qkey(l,q){if(q._k)return q._k;var b=bankOf(l.id);return b?l.id+':'+b.indexOf(q):null;}
+function makeVocabQ(v,key){
+  var wrong=shuffle(V.filter(function(x){return x.t!==v.t;})).slice(0,3);
+  var opts=[v].concat(wrong).map(function(x){return x.z+' ('+x.t+')';});
+  return {q:'哪个词的意思是：「'+v.d+'」',o:opts,a:0,_k:key||('vocab:'+v.t),why:'<b>'+v.z+' ('+v.t+')</b>：'+v.d+' 例子：'+v.e};
+}
+function wrongKeys(){return Object.keys(S.wrong||{});}
+function dueKeys(){var n=Date.now();return wrongKeys().filter(function(k){return (S.wrong[k].due||0)<=n;});}
+function getQ(key){
+  var p=key.split(':'),id=p[0];
+  if(id==='vocab'){var t=key.slice(6),v=V.filter(function(x){return x.t===t;})[0];return v?makeVocabQ(v,key):null;}
+  var b=bankOf(id),q=b&&b[+p[1]];return q?Object.assign({},q,{_k:key}):null;
+}
+var REVIEW={id:'review',ico:'📒',name:'错题本'};
+function reviewLevel(force){
+  var ks=wrongKeys(),due=dueKeys();
+  if(!ks.length){
+    app.innerHTML=bar('📒 错题本')+'<div class="card" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px">'+pig('wow',110)+'<h2>错题本是空的！</h2><p class="sub">答错的题会自动记在这里。隔一段时间再练，答对两次才算真正学会。</p></div>';
+    wireBack();return;
+  }
+  if(!due.length&&!force){
+    app.innerHTML=bar('📒 错题本')+'<div class="card" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px">'+pig('think',100)+'<h2>还有 '+ks.length+' 题在「冷却」</h2><p class="sub">间隔一段时间再复习，记得更牢。你也可以现在就提前练习。</p><div class="row" style="justify-content:center"><button class="btn" id="go">现在就练</button><button class="btn alt" id="map">回地图</button></div></div>';
+    wireBack();$('#go').onclick=function(){reviewLevel(true);};$('#map').onclick=home;return;
+  }
+  var pickKeys=shuffle(due.length?due:ks).slice(0,10);
+  var qs=pickKeys.map(getQ).filter(Boolean);
+  if(!qs.length){app.innerHTML=bar('📒 错题本')+'<div class="card"><p class="sub">这些题目已经更新，无法复习了。</p></div>';wireBack();return;}
+  runQuiz(REVIEW,qs);
+}
+function home(){
+  setAt('home');
+  var m=LEVELS.filter(function(l){return mastered(l.id);}).length,rk=rankInfo(),nw=wrongKeys().length,nd=dueKeys().length;
+  var h='<div class="top">'+pig('happy',92)+'<div class="bubble"><h1>小猪财商乐园</h1><div class="sub">'+greet[Math.floor(Math.random()*greet.length)]+'</div></div></div>';
+  h+='<div class="stats"><span class="chip">🪙 '+S.coins+' 金币</span><span class="chip" style="background:var(--pinkS)">'+rk.name+'</span><span class="chip" style="background:var(--mintS)">已掌握 '+m+' / '+LEVELS.length+'</span></div>';
+  h+='<div class="row" style="margin-bottom:8px"><div class="prog" role="progressbar" aria-label="距离下一个等级" aria-valuenow="'+Math.round(rk.pct)+'" aria-valuemax="100"><i style="width:'+rk.pct+'%"></i></div><span class="sub" style="font-size:.85rem">'+(rk.next?'再赚 '+(rk.next[0]-(S.xp||0))+' 金币升级为「'+rk.next[1]+'」':'已经是最高等级！')+'</span></div>';
+  if(nd>0)h+='<div class="notice"><span>📒 有 <b>'+nd+'</b> 道错题可以复习了。</span><button class="btn small" id="rv0">去复习</button></div>';
+  for(var t=0;t<3;t++){
+    var open=tierOpen(t);
+    h+='<div class="tierhead"><h2>'+TIERS[t].n+'</h2><span class="sub">'+(open?(t<2?'已掌握 '+tierCount(t)+' / '+tierTotal(t)+'（拿到2颗星算掌握）':'综合挑战'):'🔒 '+TIERS[t].d)+'</span></div><div class="grid">';
+    h+=LEVELS.map(function(l,i){
+      if(TIER[l.id]!==t)return '';
+      if(!open)return '<div class="lvcard lv locked" aria-disabled="true"><span class="ico">🔒</span><b>'+l.name+'</b><span>'+l.blurb+'</span></div>';
+      return '<button class="lvcard lv '+l.c+'" data-i="'+i+'"><span class="ico">'+l.ico+'</span><b>'+l.name+'</b><span>'+l.blurb+'</span>'+starsHTML(S.stars[l.id]||0)+'</button>';}).join('')+'</div>';
+  }
+  h+='<div class="row" style="margin-top:22px"><button class="btn" id="shop">🛍️ 小猪衣橱</button><button class="btn alt" id="rv">📒 错题本'+(nw?' ('+nw+')':'')+'</button><button class="btn alt" id="dict">📚 小猪字典</button></div>';
+  if(!S.name&&!S.nameAsked)h+='<div class="notice" style="margin-top:14px"><span>👋 想让朋友看到你玩到哪里吗？先告诉我你的名字。</span><button class="btn small" id="nm0">好</button></div>';
+  h+='<div class="row" style="margin-top:12px"><button class="btn alt small" id="sharebtn">📨 发送进度给朋友</button>'+(CLOUD.owner?'<button class="btn small" id="plr">👀 玩家进度</button>':'')+'</div>';
+  h+='<p class="sub" style="font-size:.85rem;margin:8px 0 0">'+(S.name?('你好，'+esc(S.name)+'。'):'')+(CLOUD.ok&&S.name&&!S.noShare?'你的进度会自动同步给这个游戏的主人。':'进度只存在这台设备上；想让朋友看到，请按「发送进度给朋友」。')+'</p>';
+  h+='<div class="row" style="margin-top:12px"><button class="btn alt small" id="openall">'+(S.openAll?'🔒 恢复循序渐进':'🔓 我有基础，解锁全部关卡')+'</button></div>';
+  h+='<p class="foot">这是学习用的游戏，数字和例子用来帮助理解，不是投资建议。真正的利率、税务和规定会变，实际请以银行、券商和官方公告为准。内容最后核对于2026年12月。</p>';
+  app.innerHTML=h;
+  var cards=app.querySelectorAll('button.lvcard');
+  for(var i=0;i<cards.length;i++)cards[i].onclick=(function(c){return function(){openLevel(LEVELS[c.getAttribute('data-i')]);};})(cards[i]);
+  $('#dict').onclick=dict;$('#shop').onclick=shop;$('#rv').onclick=function(){reviewLevel(false);};
+  if($('#rv0'))$('#rv0').onclick=function(){reviewLevel(false);};
+  $('#openall').onclick=function(){S.openAll=!S.openAll;save();home();};
+  $('#sharebtn').onclick=shareView;
+  if($('#nm0'))$('#nm0').onclick=function(){askName();};
+  if($('#plr'))$('#plr').onclick=playersView;
+  window.scrollTo(0,0);
+}
+function shop(msg){
+  setAt('shop');
+  S.owned=S.owned||{};S.equip=S.equip||{};
+  var slotName={hat:'帽子',face:'脸部',neck:'脖子',bow:'发饰',back:'背部'};
+  app.innerHTML=bar('🛍️ 小猪衣橱')+'<div class="card" style="display:flex;flex-direction:column;align-items:center;gap:8px"><div style="padding:14px 18px">'+pig('happy',150)+'</div><div class="chip">🪙 '+S.coins+' 金币</div><p class="sub" style="margin:0;text-align:center">'+(msg||'答题、完成关卡和模拟投资都能赚金币，赚到的钱就能给小猪买新装扮。')+'</p></div>'+
+   '<div class="grid" style="margin-top:14px">'+ITEMS.map(function(it){
+     var own=S.owned[it.id],on=S.equip[it.slot]===it.id;
+     var btn=own?'<button class="btn small '+(on?'alt':'')+'" data-a="eq" data-id="'+it.id+'">'+(on?'脱下':'穿上')+'</button>':'<button class="btn small" data-a="buy" data-id="'+it.id+'"'+(S.coins<it.p?' disabled style="opacity:.5"':'')+'>🪙 '+it.p+' 购买</button>';
+     return '<div class="mini" style="display:flex;flex-direction:column;gap:8px;align-items:flex-start"><div style="align-self:center">'+pig('happy',70,false,it.id)+'</div><b>'+it.n+'</b><span class="tag">'+slotName[it.slot]+'</span>'+btn+'</div>';}).join('')+'</div>';
+  wireBack();
+  var bs=app.querySelectorAll('[data-a]');
+  for(var i=0;i<bs.length;i++)bs[i].onclick=function(){
+    var id=this.getAttribute('data-id'),it=ITEMS.filter(function(x){return x.id===id;})[0];
+    if(this.getAttribute('data-a')==='buy'){
+      if(S.coins<it.p)return;S.coins-=it.p;S.owned[id]=1;S.equip[it.slot]=id;save();shop('哇，买到「'+it.n+'」了！小猪已经穿上。');
+    }else{
+      if(S.equip[it.slot]===id)delete S.equip[it.slot];else S.equip[it.slot]=id;save();shop('');
+    }
+  };
+}
+
+function openLevel(l){window.scrollTo(0,0);setAt('lesson',l.id);({vocab:vocabLevel,news:newsLevel,analyst:analystLevel,macro:macroLevel,loan:loanLevel,market:marketLevel,scam:scamLevel,mind:mindLevel,sim:simLevel})[l.id](l);}
+function lessonLevel(l,html,init,qs){
+  app.innerHTML=bar(l.ico+' '+l.name)+'<section class="card lesson">'+html+'</section><div class="row"><button class="btn" id="go">开始挑战 →</button></div>';
+  wireBack();$('#go').onclick=function(){runQuiz(l,qs);};
+  if(init)init();
+}
+
+/* ---------- quiz engine ---------- */
+function runQuiz(l,qs,intro){
+  qs=shuffle(qs).slice(0,10);var i=0,ok=0;S.plays=S.plays||{};var pl=S.plays[l.id]||(S.plays[l.id]={p:0,c:0,t:0});pl.p++;
+  function show(){
+    setAt('quiz',l.id,i+1,qs.length);
+    var q=qs[i];var opts=q.o.map(function(t,k){return {t:t,k:k};});if(!q.fix)opts=shuffle(opts);
+    app.innerHTML=bar(l.ico+' '+l.name)+'<div class="qbox"><div class="qhead">'+pig('think',64)+'<div class="prog"><i style="width:'+(i/qs.length*100)+'%"></i></div><span class="sub">'+(i+1)+'/'+qs.length+'</span></div>'+
+      '<div class="qtext">'+q.q+'</div><div class="opts">'+opts.map(function(o,n){return '<button class="opt" data-k="'+o.k+'">'+o.t+'</button>';}).join('')+'</div><div id="fb"></div></div>';
+    wireBack();
+    var bs=app.querySelectorAll('.opt');
+    for(var n=0;n<bs.length;n++)bs[n].onclick=function(){
+      var k=+this.getAttribute('data-k'),right=k===q.a;
+      for(var m=0;m<bs.length;m++){bs[m].disabled=true;if(+bs[m].getAttribute('data-k')===q.a)bs[m].className='opt ok';}
+      if(!right)this.className='opt no';
+      if(right){ok++;addCoins(10);}
+      pl.t++;if(right)pl.c++;
+      var key=qkey(l,q),added=false;
+      if(key){
+        if(right){var w0=S.wrong[key];if(w0&&Date.now()>=(w0.due||0)){w0.s=(w0.s||0)+1;if(w0.s>=2)delete S.wrong[key];else w0.due=Date.now()+12*3600*1000;}}
+        else{S.wrong[key]={s:0,due:Date.now()};added=true;}
+        save();
+      }
+      app.querySelector('.qhead svg').outerHTML=pig(right?'happy':'sad',64);
+      $('#fb').innerHTML='<div class="fb '+(right?'ok':'no')+'"><b>'+(right?'答对了！+10 金币':'差一点！已记入错题本')+'</b><br>'+q.why+'</div><div class="row" style="margin-top:12px"><button class="btn" id="nx">'+(i+1<qs.length?'下一题 →':'看结果')+'</button></div>';
+      $('#nx').onclick=function(){i++;if(i<qs.length)show();else finish();};
+    };
+  }
+  function finish(){
+    var st=ok===qs.length?3:(ok>=qs.length*0.7?2:1),isRv=l.id==='review';
+    if(!isRv){S.stars[l.id]=Math.max(S.stars[l.id]||0,st);save();}
+    var msg=st===3?'满分！你是财商小天才！':(st===2?'很棒！概念已经掌握大半。':'完成啦！再玩一次，一定会更好。');
+    app.innerHTML=bar(l.ico+' 结算')+'<div class="card" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px">'+pig(st>1?'wow':'happy',120)+'<h2>'+ok+' / '+qs.length+' 题答对</h2>'+(isRv?'':starsHTML(st))+'<p class="sub">'+(isRv?'错题本还剩 '+wrongKeys().length+' 题。同一题隔一段时间答对两次，才会从错题本毕业。':msg)+(!isRv&&st<2?'<br>拿到2颗星才算「掌握」，可以解锁后面的区域。':'')+'</p><div class="row" style="justify-content:center"><button class="btn" id="again">再玩一次</button><button class="btn alt" id="map">回地图</button></div></div>';
+    wireBack();$('#again').onclick=function(){if(isRv)reviewLevel(false);else runQuiz(l,qs.length?qs:[],intro);};$('#map').onclick=home;
+  }
+  show();
+}
+
+/* ---------- vocab ---------- */
+function vocabLevel(l){
+  var cat='全部',deck=[],idx=0,flipped=false;
+  function build(){deck=shuffle(V.filter(function(v){return cat==='全部'||v.c===cat;}));idx=0;flipped=false;}
+  function render(){
+    var v=deck[idx],learned=Object.keys(S.learned).length;
+    var tabs=['全部'].concat(CATS).map(function(c){return '<button data-c="'+c+'" aria-pressed="'+(c===cat)+'">'+c+'</button>';}).join('');
+    var card=flipped
+      ?'<div class="en" style="font-size:1.1rem;font-family:var(--body);font-weight:500">'+v.d+'</div><div class="tip" style="margin-top:6px;text-align:left">例子：'+v.e+'</div>'
+      :'<span class="tag">'+v.c+'</span><div class="en">'+v.t+'</div><div class="zh">'+v.z+'</div><div class="hint">点一下翻面</div>';
+    app.innerHTML=bar(l.ico+' '+l.name)+'<div class="card lesson"><div class="tabs">'+tabs+'</div><div class="sub">已记住 '+learned+' / '+V.length+'　·　这一组第 '+(idx+1)+' / '+deck.length+' 张</div>'+
+      '<button class="flash" id="fl" aria-label="翻卡片">'+card+'</button>'+
+      '<div class="row"><button class="btn alt" id="again">再看看</button><button class="btn" id="got">记住了 ✓</button><button class="btn alt" id="quiz" style="margin-left:auto">去小测验 →</button></div></div>';
+    wireBack();
+    $('#fl').onclick=function(){flipped=!flipped;render();};
+    $('#again').onclick=function(){next();};
+    $('#got').onclick=function(){if(!S.learned[v.t]){S.learned[v.t]=1;addCoins(2);}next();};
+    $('#quiz').onclick=function(){vocabQuiz(l);};
+    var ts=app.querySelectorAll('.tabs button');
+    for(var i=0;i<ts.length;i++)ts[i].onclick=function(){cat=this.getAttribute('data-c');build();render();};
+  }
+  function next(){idx=(idx+1)%deck.length;flipped=false;render();}
+  build();render();
+}
+function vocabQuiz(l){
+  runQuiz(l,shuffle(V).slice(0,10).map(function(v){return makeVocabQ(v);}));
+}
+function dict(){
+  setAt('dict');
+  app.innerHTML=bar('📚 小猪字典')+'<input type="search" id="q" placeholder="输入关键词，例如 OPR、利率、股息" aria-label="搜索词汇"><div class="card" style="margin-top:14px" id="list"></div>';
+  wireBack();
+  function draw(){
+    var k=$('#q').value.trim().toLowerCase();
+    var out=V.filter(function(v){return !k||(v.t+v.z+v.d).toLowerCase().indexOf(k)>-1;});
+    $('#list').innerHTML=out.length?out.map(function(v){return '<details class="v"><summary><span class="tag">'+v.c+'</span> '+v.z+' <span class="sub">'+v.t+'</span></summary><p>'+v.d+'<br><b>例子：</b>'+v.e+'</p></details>';}).join(''):'<p class="sub">找不到，换个关键词试试。</p>';
+  }
+  $('#q').oninput=draw;draw();
+}
+
+/* ---------- news ---------- */
+function newsLevel(l){
+  lessonLevel(l,
+  '<div class="two"><div class="top" style="margin:0">'+pig('think',70)+'<div><h3>看新闻前先记住3件事</h3></div></div><div></div></div>'+
+  '<div class="mini"><h3>1. 股价买的是「未来」</h3><p class="sub">股价是大家对未来盈利的猜测。新闻之所以会影响股价，是因为它改变了大家对未来的看法。</p></div>'+
+  '<div class="mini"><h3>2. 重点是「比预期好不好」</h3><p class="sub">盈利增长10%听起来不错，但如果市场本来预期25%，那就是让人失望，股价可能下跌。反过来，亏损缩小也可能是好消息。</p></div>'+
+  '<div class="mini"><h3>3. 看这件事「有多大」，还有「会多久」</h3><p class="sub">一份RM5亿的合约，对营业额RM2亿的公司很大，对营业额RM500亿的公司却几乎没感觉。一次性的坏事，也比长期的坏事好恢复得快。</p></div>'+
+  '<div class="note">常见利好：盈利超预期、大订单、提高派息、回购股票。常见利空：盈利不及预期、丑闻、供股或大量增发、大股东狂卖。</div>',null,NEWS);
+}
+
+/* ---------- analyst ---------- */
+function analystLevel(l){
+  var html=
+  '<h3>研究员报告，3个重点</h3>'+
+  '<div class="two"><div class="mini"><span class="tag g">Buy 买入</span><p class="sub">认为股价会跑赢大市，值得买。</p></div><div class="mini"><span class="tag y">Hold 持有</span><p class="sub">不用急着买或卖，拿着看看。</p></div><div class="mini"><span class="tag">Sell 卖出</span><p class="sub">认为偏贵或前景差，建议卖。</p></div></div>'+
+  '<div class="mini"><h3>目标价 (Target Price)</h3><p class="sub">研究员估计「未来约12个月」股价应该到哪里。<b>上涨空间 = (目标价 − 现价) ÷ 现价</b>。评级Buy，如果上涨空间很小，就没什么吸引力。</p></div>'+
+  '<div class="tip"><b>小心：</b>目标价是估计，不是承诺。多看几家，也要看他们的假设(例如利率和盈利增长)是不是合理。Sell评级比较少见，所以看到时更值得认真看。</div>'+
+  '<h3>🧮 目标价计算机</h3>'+
+  '<div class="field"><label for="p0">现价 RM</label><input type="number" id="p0" step="0.01" value="2.00"><span></span></div>'+
+  '<div class="field"><label for="p1">目标价 RM</label><input type="number" id="p1" step="0.01" value="2.60"><span></span></div>'+
+  '<div class="field"><label for="p2">止损价 RM</label><input type="number" id="p2" step="0.01" value="1.80"><span></span></div>'+
+  '<div class="res"><div><small>上涨空间</small><b id="r1"></b></div><div><small>止损会亏</small><b id="r2"></b></div><div><small>回报 : 风险</small><b id="r3"></b></div></div><p class="sub" id="r4"></p>';
+  lessonLevel(l,html,function(){
+    function calc(){
+      var a=+$('#p0').value,b=+$('#p1').value,c=+$('#p2').value;
+      if(!(a>0)){return;}
+      var up=(b-a)/a*100,dn=(c-a)/a*100;
+      $('#r1').textContent=pct(up);$('#r2').textContent=pct(dn);
+      var ratio=dn<0?(up/Math.abs(dn)):null;
+      $('#r3').textContent=ratio==null?'—':(ratio.toFixed(1)+' : 1');
+      $('#r4').textContent=ratio==null?'止损价要低于现价才有意义。':(ratio>=2?'回报至少是风险的2倍，是不错的计划。':(ratio>=1?'回报勉强大于风险，还要看你对目标价有多大把握。':'回报小于风险，通常不划算。'));
+    }
+    ['p0','p1','p2'].forEach(function(id){$('#'+id).oninput=calc;});calc();
+  },ANALYST);
+}
+
+/* ---------- macro ---------- */
+function macroLevel(l){
+  var F=[['利率与央行(流动性)',95,40],['企业盈利',45,95],['通货膨胀',70,55],['经济增长与就业',50,70],['美元与汇率',55,35],['地缘政治与情绪',60,15]];
+  var html=
+  '<h3>谁是大环境的老板？央行</h3>'+
+  '<p>央行(马来西亚的BNM、美国的Fed)控制「钱有多贵」。钱便宜，大家敢借敢投资，资产价格容易升；钱贵，大家缩手，股价和房价容易受压。</p>'+
+  '<div class="two"><div class="mini"><span class="tag g">放水 (宽松)</span><p class="sub">降息、QE。借钱便宜，市场的钱变多，股市、房地产容易上涨，存款利息变少。</p></div><div class="mini"><span class="tag">收水 (紧缩)</span><p class="sub">加息、QT。借钱变贵，钱变少，股价估值被压低，存款利息变多。</p></div></div>'+
+  '<div class="two"><div class="mini"><h3>🦅 鹰派 Hawkish</h3><p class="sub">最怕通胀，倾向加息或让利率高更久。听到鹰派发言，股市常紧张。</p></div><div class="mini"><h3>🕊️ 鸽派 Dovish</h3><p class="sub">更在意经济增长和就业，倾向降息放松。听到鸽派发言，股市常开心。</p></div></div>'+
+  '<h3>加息的连锁反应</h3><div class="tip">加息 → 借钱变贵(房贷、企业贷款) → 消费和投资放慢 → 企业盈利预期下调 → 股价下跌。同时债券收益率上升，吸走股市资金，美元升值、令吉变弱。降息则反过来。</div>'+
+  '<h3>哪些因素「最重要」？</h3>'+
+  '<div class="row sub" style="font-size:.88rem"><span><span class="dot" style="background:var(--pink)"></span>短期(几周到几个月)</span><span><span class="dot" style="background:var(--mint)"></span>长期(几年)</span></div>'+
+  '<div class="fbar">'+F.map(function(f){return '<span>'+f[0]+'</span><span><div class="t"><i style="width:'+f[1]+'%;background:var(--pink)"></i></div><div class="t"><i style="width:'+f[2]+'%;background:var(--mint)"></i></div></span>';}).join('')+'</div>'+
+  '<div class="note"><b>口诀：</b>短期，市场被利率和资金推着走；长期，企业赚不赚钱才是老大。这是帮助记忆的经验排序，不是精确公式。整个大市看大环境，选单一股票时，公司自己的表现也很重要。</div>'+
+  '<div class="mini"><h3>🇲🇾 马来西亚小知识</h3><p class="sub">BNM通过OPR影响全国利率。令吉(MYR)受美元走势、外资流入流出和油价影响。美国利率高、美元强的时候，资金常流向美国，新兴市场(包括马来西亚)可能承压。</p></div>';
+  lessonLevel(l,html,null,MACRO);
+}
+
+/* ---------- loan ---------- */
+function pmt(P,r,n){var i=r/12;if(i===0)return P/n;return P*i/(1-Math.pow(1+i,-n));}
+function eirOf(P,m,n){var lo=0,hi=0.05;for(var k=0;k<60;k++){var mid=(lo+hi)/2;if(pmt(P,mid*12,n)<m)lo=mid;else hi=mid;}return lo*12*100;}
+function loanLevel(l){
+  var html=
+  '<div class="two"><div class="mini"><h3>🚗 车贷：新旧两种算法</h3><p class="sub"><b>2026年6月起</b>，新法令要求车贷改用递减余额和EIR。旧式「平息」按最初的全部本金算利息，实际利率比广告高很多；过渡期内(到2027年3月)仍可能遇到。下面两种都可以试。</p></div><div class="mini"><h3>🏠 房贷：递减余额</h3><p class="sub">利息按「还剩下的本金」算，越还越少。房贷利率通常跟着基准利率(BR)和OPR变动。</p></div></div>'+
+  '<div class="tabs" id="mode"><button data-m="car" aria-pressed="true">🚗 车贷(新规)</button><button data-m="old" aria-pressed="false">🚗 车贷(旧式平息)</button><button data-m="house" aria-pressed="false">🏠 房贷</button></div>'+
+  '<div id="ctl"></div><div class="res" id="out"></div><div id="extra"></div>'+
+  '<p class="sub" style="font-size:.85rem">例子数字仅供学习，实际利率、首期成数和费用以银行报价为准。</p>';
+  lessonLevel(l,html,function(){
+    var mode='car';
+    var cfg={car:{price:[30000,300000,5000,90000],down:10,rate:[1,9,0.1,4.5],yrs:[1,9,1,7],rl:'年利率(EIR)'},old:{price:[30000,300000,5000,90000],down:10,rate:[1,6,0.1,3.0],yrs:[1,9,1,7],rl:'平息'},house:{price:[100000,2000000,10000,500000],down:10,rate:[2,8,0.05,4.2],yrs:[5,35,1,30],rl:'年利率'}};
+    var st={car:{price:90000,down:10,rate:4.5,yrs:7},old:{price:90000,down:10,rate:3.0,yrs:7},house:{price:500000,down:10,rate:4.2,yrs:30}};
+    function draw(){
+      var c=cfg[mode],s=st[mode];
+      $('#ctl').innerHTML=
+        field('price','价格 (RM)',c.price[0],c.price[1],c.price[2],s.price)+field('down','首期 (%)',0,50,5,s.down)+field('rate',c.rl+' (%)',c.rate[0],c.rate[1],c.rate[2],s.rate)+field('yrs','期限 (年)',c.yrs[0],c.yrs[1],c.yrs[2],s.yrs);
+      ['price','down','rate','yrs'].forEach(function(k){$('#f_'+k).oninput=function(){s[k]=+this.value;calc();};});
+      calc();
+    }
+    function field(k,label,mn,mx,sp,v){return '<div class="field"><label for="f_'+k+'">'+label+'</label><input type="range" id="f_'+k+'" min="'+mn+'" max="'+mx+'" step="'+sp+'" value="'+v+'"><output id="o_'+k+'"></output></div>';}
+    function calc(){
+      var s=st[mode],L=s.price*(1-s.down/100),n=s.yrs*12,m,tot,intr,extra='';
+      if(mode==='car'){m=pmt(L,s.rate/100,n);tot=m*n;intr=tot-L;var fl=(tot-L)/(L*s.yrs)*100;extra='<div class="tip">新规下，你的车贷是按剩余本金计息，利率就是实际年利率(EIR) '+s.rate.toFixed(1)+'%。如果用旧式平息算，同样的月供大约要写成「平息 '+fl.toFixed(1)+'%」，看起来比较低，其实是一样的成本。</div>';}
+      else if(mode==='old'){intr=L*s.rate/100*s.yrs;tot=L+intr;m=tot/n;
+        var e=eirOf(L,m,n);
+        extra='<div class="tip">你的「平息 '+s.rate.toFixed(1)+'%」，换算成实际年利率(EIR)大约是 <b>'+e.toFixed(1)+'%</b>。同一笔钱如果用递减余额方式算，只要年利率 '+e.toFixed(1)+'% 就会得到一样的月供。所以旧式平息要记得换算成EIR再比较。</div>';}
+      else{m=pmt(L,s.rate/100,n);tot=m*n;intr=tot-L;
+        var i1=L*s.rate/100/12,p1=m-i1,m2=pmt(L,(s.rate+0.25)/100,n);
+        extra='<p class="sub">第一个月的月供，是这样分的：</p><div class="split" aria-hidden="true"><i style="width:'+(i1/m*100)+'%;background:var(--pink)"></i><i style="width:'+(p1/m*100)+'%;background:var(--mint)"></i></div>'+
+        '<div class="row sub" style="font-size:.88rem"><span><span class="dot" style="background:var(--pink)"></span>利息 '+rm(i1)+'</span><span><span class="dot" style="background:var(--mint)"></span>本金 '+rm(p1)+'</span></div>'+
+        '<div class="tip">如果浮动利率上升0.25%（例如OPR加息一次），月供会增加约 <b>'+rm(m2-m)+'</b>，每年多付 '+rm((m2-m)*12)+'。降息则会减少同样的金额。</div>';}
+      ['price','down','rate','yrs'].forEach(function(k){var v=s[k];$('#o_'+k).textContent=k==='price'?rm(v):(k==='rate'?v.toFixed(2)+'%':(k==='down'?v+'%':v+'年'));});
+      $('#out').innerHTML='<div><small>贷款额</small><b>'+rm(L)+'</b></div><div><small>每月月供</small><b>'+rm(m)+'</b></div><div><small>总利息</small><b>'+rm(intr)+'</b></div><div><small>总共还</small><b>'+rm(tot)+'</b></div>';
+      $('#extra').innerHTML=extra;
+    }
+    var mb=app.querySelectorAll('#mode button');
+    for(var i=0;i<mb.length;i++)mb[i].onclick=function(){mode=this.getAttribute('data-m');for(var j=0;j<mb.length;j++)mb[j].setAttribute('aria-pressed',mb[j]===this);draw();};
+    draw();
+  },LOAN);
+}
+
+/* ---------- market ---------- */
+function marketLevel(l){
+  var rows=[
+   ['规模','上市公司约一千家，总市值相对小','全球最大，总市值是马股的上百倍'],
+   ['代表指数','FBM KLCI (30家大公司)','S&P 500 (500家)、纳斯达克'],
+   ['行业特色','银行、电力、种植、电讯、手套，科技龙头少','科技巨头、AI、生技、消费品牌，行业选择多'],
+   ['性格','较稳，股息高，成长故事少','创新和成长强，波动也比较大'],
+   ['流动性','大型股OK，小型股有时难买卖','几乎随时都能成交，买卖价差小'],
+   ['货币','令吉，没有汇率烦恼','美元，多一层汇率风险（也可能是分散）'],
+   ['交易时间','马来西亚时间白天(含午休)','马来西亚时间夜间到凌晨'],
+   ['最小买卖','通常1手 = 100股','很多券商可买零碎股'],
+   ['税务(一般情况)','个人买卖上市股的资本增值目前一般不课税','股息通常被预扣约30%，持有较多还要留意美国遗产税门槛']
+  ];
+  var html=
+  '<h3>两个市场，两种性格</h3>'+
+  '<div class="tblwrap"><table><thead><tr><th></th><th>🇲🇾 马股</th><th>🇺🇸 美股</th></tr></thead><tbody>'+rows.map(function(r){return '<tr><td><b>'+r[0]+'</b></td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>';}).join('')+'</tbody></table></div>'+
+  '<div class="two"><div class="mini"><span class="tag g">美股的优势</span><p class="sub">1. 全球龙头公司集中，尤其是科技和AI。<br>2. 市场深、流动性高。<br>3. 公司业务遍布全球，不只靠一个国家。<br>4. 选择多：个股、ETF、各行业主题。<br>5. 美元资产，帮你分散令吉风险。</p></div>'+
+  '<div class="mini"><span class="tag b">马股的优势</span><p class="sub">1. 公司和生活贴近，比较容易理解。<br>2. 高股息的成熟公司不少。<br>3. 没有汇率问题和预扣税的麻烦。<br>4. 有符合伊斯兰教义(Shariah)的股票名单可选。<br>5. 交易时间在白天，方便。</p></div></div>'+
+  '<div class="note">联动：美股大跌，隔天马股常被情绪拖着一起弱；但马股比较稳，也常被外资资金流动牵着走。新手不一定要二选一，指数ETF加上少量个股是常见的分散做法。税务和规定会变，实际请以官方为准。</div>';
+  lessonLevel(l,html,null,MKT);
+}
+
+/* ---------- simulation ---------- */
+/* 资产顺序：[定存/货币基金, 政府债券, 马股蓝筹, 美股科技, 黄金]，数字是该季度回报%（历史事件为教学缩放） */
+var EV=[
+['宏观','最近几位央行官员的发言越来越「鸽」，市场在猜下次会降息。','央行宣布降息0.25%，并暗示还有空间',[0.5,2,3,8,3],'降息等于钱变便宜，企业成本降、股票估值被抬高，成长型科技股最受惠。债券价格上涨，定存利息则会慢慢下降。'],
+['宏观','通胀连续三个月高于预期，央行官员开始强调「要把通胀压下来」。','央行意外加息，语气鹰派',[0.9,-3,-2,-9,1],'加息让钱变贵，高估值的美股科技股跌最多。已发行的债券价格也会下跌，定存利息则上升。'],
+['科技','几家大型科技公司都说AI订单爆满。','科技巨头财报大超预期',[0.7,0,1,10,-1],'盈利超预期，加上展望看好，资金涌向科技股。黄金在这种乐观情绪下没什么存在感。'],
+['宏观','新闻里国际冲突的字眼越来越多，油价和黄金都在冒头。','地缘冲突升温，全球股市恐慌',[0.7,2,-3,-6,7],'恐慌时大家卖股票，躲进黄金、政府债券这类避险资产(risk-off)。'],
+['宏观','马来西亚出口和GDP连续亮眼，外资在买入马股。','外资回流，马股蓝筹领涨',[0.7,1,5,1,-1],'本地经济好、外资买进，银行和大型股受惠，这个季度马股表现最好。'],
+['汇率','美国经济数据很强，美元指数一路往上。','美元大涨，令吉走弱',[0.7,-1,-2,4,1],'你持有的美元资产，换回令吉时多赚了汇差。同时资金流向美元，令马股和本地债券承压。'],
+['宏观','企业纷纷下调盈利预测，失业率开始上升。','市场担心经济衰退',[0.7,3,-4,-8,4],'衰退担忧拖累企业盈利，股市下跌。政府债券和黄金这类避险资产相对抗跌。'],
+['宏观','通胀慢慢降温，就业没有崩，央行说「可以慢慢放松」。','软着陆：温和降息，股市稳步上升',[0.5,2,3,6,2],'这是最理想的情况：通胀下来、经济没崩，央行可以降息，股票和债券都受惠。'],
+['科技','科技股估值已经是历史高位，有分析师警告「太贵了」。','科技泡沫担忧，成长股大跌',[0.7,1,0,-12,2],'涨太多的股票，一点点坏消息都可能引发大跌。这就是把鸡蛋放在同一个篮子的风险。'],
+['能源','中东消息让油价快速上涨。','国际油价大涨',[0.7,-0.5,2,-2,3],'马来西亚是产油国，能源相关公司受惠。但油价高会推高通胀，美股整体偏弱，黄金小涨。'],
+
+['历史','1997年7月，泰国放弃固定汇率，泰铢暴跌，资金开始逃离东南亚，令吉被大量抛售。','1997亚洲金融风暴爆发(历史重演)',[0.9,-3,-28,2,4],'外资抛售、货币贬值、借外币债的企业撑不住，马股暴跌。应该做的事：不要借钱炒股，保留现金，持有美元资产分散风险，等恐慌过去才分批买进优质公司。'],
+['历史','1998年9月，市场已经跌了一年多，政府宣布令吉固定在每美元3.80，并限制资金汇出。','1998资本管制，令吉挂钩(历史重演)',[0.9,2,10,0,0],'资金外逃被挡住，马股从极低点反弹。但这是非常手段，当时很有争议，也影响外资信心。重点学习：危机底部往往没人敢买，需要现金和耐心。'],
+['历史','2000年，不少网络公司还没赚钱，但股价已经被炒到天上。','2000年互联网泡沫破裂(历史重演)',[0.9,3,-5,-20,1],'市场疯狂追捧没盈利的公司，泡沫破裂后，科技股大跌。应该做的事：不要追热门概念，先问「价格合理吗」，并控制科技股的比重。'],
+['历史','2008年9月，美国大型投资银行雷曼兄弟申请破产，银行之间不敢互相借钱。','2008雷曼倒闭，全球金融海啸(历史重演)',[0.6,4,-15,-20,5],'恐慌时几乎所有风险资产一起跌。应该做的事：不要用借来的钱投资，保留足够现金，不要在最恐慌时割掉优质资产，等待分批买进的机会。政府债券和黄金相对抗跌。'],
+['历史','2009年，各国政府大规模纾困，央行大量印钱，恐慌慢慢退去。','2009危机后反弹(历史重演)',[0.3,1,12,18,3],'最大的跌幅之后，往往是最大的反弹。如果恐慌时割肉，就错过了。这就是为什么「分批投资+长期持有」被很多人推荐。'],
+['历史','2020年3月，新冠疫情蔓延，各国封城，全球股市几周内暴跌，多次触发熔断。','2020年3月新冠股灾(历史重演)',[0.5,3,-18,-20,2],'疫情恐慌让所有人同时抛售。应该做的事：有应急金，不用被迫卖股票；不要在恐慌时全部卖出；考虑分批买入。'],
+['历史','2020年4月起，各国央行无限量放水，疫苗消息也开始传出。','2020疫情后的V型反弹(历史重演)',[0.3,2,10,20,8],'央行放水让钱涌入市场，股市和黄金都大涨。教训：别和央行作对，恐慌过去后市场往往恢复得比想象快。'],
+['历史','1987年10月19日，美国股市单日暴跌约22%，没人知道原因。','1987黑色星期一(历史重演)',[1.0,2,-12,-20,3],'市场可以在一天内崩盘，所以不要借钱投资。事后很多股市都建立了熔断机制，减缓恐慌性抛售。'],
+['历史','2022年，美联储开始以40年来最快的速度加息，对抗高通胀。','2022年加息风暴(历史重演)',[0.8,-5,-4,-15,-1],'利率快速上升，股票和债券同时下跌，这是传统「股债配置」最难受的一年。应该做的事：理解利率对估值的冲击，不要重押高估值成长股。'],
+['历史','2023年3月，美国硅谷银行发生挤兑，市场怀疑其他银行也撑不住。','2023硅谷银行倒闭(历史重演)',[1.0,3,-2,-2,7],'银行挤兑的恐慌让黄金和政府债券受欢迎。应该做的事：分散存款，注意银行的健康状况，但也不要过度恐慌，政府和央行通常会出手稳住。'],
+['历史','2015年，中国股市大跌、人民币贬值、油价大跌，令吉跌破4.00。','2015年中国股灾与令吉大贬(历史重演)',[0.8,-1,-9,-6,3],'新兴市场同时遭遇资金外流、商品价格下跌和货币贬值。教训：马股受外资和商品价格影响很大，持有美元资产可以对冲令吉弱。'],
+['历史','2016年6月，英国举行脱欧公投，结果出乎市场预料。','英国脱欧公投，市场意外(历史重演)',[0.7,3,-2,-3,5],'「意外」是市场最怕的东西，大家冲向避险资产。但这类事件的影响，通常比第一天的恐慌小，也比较快恢复。'],
+['历史','2005年7月，马来西亚宣布取消令吉与美元的挂钩，改为参考一篮子货币的管理浮动汇率。','2005令吉取消钉住美元(历史重演)',[0.7,1,3,1,0],'令吉升值预期提升了外资对马股的兴趣。教训：汇率制度的改变，会影响外资流向和进出口企业。'],
+['历史','2018年，美国对中国商品加征关税，中国反制，贸易战升级。','2018中美贸易战(历史重演)',[0.7,1,-3,-5,3],'贸易战让出口企业和科技供应链不安，投资人转向避险。教训：全球化让一个国家的政策牵动全世界。'],
+['历史','2013年，美联储暗示要缩减买债，新兴市场资金开始外流，令吉和印尼盾都在贬值。','2013缩减QE恐慌(历史重演)',[0.7,-3,-5,-1,-5],'美国放水收紧，资金回流美国，新兴市场承压，黄金也跌。教训：美国利率走向，会影响全世界的资金。'],
+
+['科技','(假设情境)一家AI芯片龙头的创办人兼CEO，被爆出私人丑闻，社交媒体炒得沸沸扬扬。','AI芯片龙头CEO爆丑闻(假设)',[0.7,0,0,-2,0],'短期情绪会拖累股价，但公司的订单和盈利没有改变。如果CEO是公司灵魂(key-man risk)，影响会大一点。应该做的事：先问「这件事会改变盈利吗？」，别因为新闻热度恐慌卖出。'],
+['科技','美国政府考虑限制最先进的AI芯片出口到中国。','芯片出口管制升级',[0.7,0,0,-5,1],'出口限制会减少芯片公司的潜在市场，科技股短期承压。但也要看被限制的部分占营收多少。'],
+['科技','大型社交平台因隐私问题被监管机构罚款，金额创新高。','科技巨头被重罚',[0.7,0,0,-2,0],'罚款通常是一次性的，对大公司盈利影响有限，但监管风险会让估值打折扣。'],
+['科技','多家云计算公司都说客户在削减开支，增长放缓。','云计算增长放缓',[0.7,0,0,-6,0],'高估值的科技股都是靠高增长撑起来的，增长一放缓，估值就容易被压低。'],
+['科技','智能手机巨头的新机销量低于市场预期。','手机新品销量令人失望',[0.7,0,0,-3,0],'销量不及预期，让盈利预测被下调，股价承压。大公司股价常在财报「预期差」时波动。'],
+['科技','柔佛的数据中心项目一个接一个宣布，外资大举投资。','数据中心热潮带动马来西亚',[0.7,0,6,4,0],'AI需要大量数据中心，带动电力、建筑、房地产和相关出口。是马股少见的科技主题利好。'],
+['科技','半导体封测和测试公司的订单开始回升。','半导体周期回暖',[0.7,0,3,5,0],'半导体是周期行业，订单回升代表景气转好。马来西亚在封测领域占有重要地位。'],
+['科技','比特币暴跌，加密货币出现「寒冬」，爆出多家交易所出事。','加密货币寒冬',[0.7,1,0,-3,2],'投机资产暴跌会降低整体风险偏好，高风险科技股也跟着受影响。教训：高风险资产不要超过你能承受的比重。'],
+
+['银行','央行连续几次加息，银行借出的利率升得比存款利率快。','加息周期，银行净息差扩大',[0.9,-2,4,-3,0],'适度加息通常让银行赚更多利息差，银行股受惠。但如果加息太快，坏账风险也会上升。'],
+['银行','OPR下调，银行放款利率跟着降，存款利率也在降。','降息，银行净息差收窄',[0.5,2,-1,3,2],'银行赚的利息差变小，短期对银行股有压力，但贷款需求和债券价格可能受惠。'],
+['银行','经济放缓，不少企业和个人还不了贷款，银行开始增加坏账拨备。','银行坏账上升',[0.7,2,-5,-2,2],'坏账拨备会直接减少银行盈利。银行股常常是经济差时最先受伤的一批。'],
+['银行','几家大银行财报亮眼，宣布提高股息。','银行财报强劲并加派股息',[0.7,0,3,1,0],'马股银行以高股息著称，稳定派息吸引喜欢收息的投资者。'],
+
+['能源','全球原油供过于求，油价快速下跌。','油价崩跌',[0.7,1,-3,0,-1],'油价下跌对能源公司不利，也影响国家收入和补贴，但会降低通胀，对消费者有利。'],
+['能源','全球天然气供应紧张，LNG价格大涨。','LNG价格飙升',[0.7,-0.5,3,-1,1],'马来西亚是LNG出口国之一，相关公司和国家收入受惠。但通胀压力也随之上升。'],
+['商品','棕油价格大涨，种植公司的盈利预测被上调。','棕油价格上涨',[0.7,-0.5,3,0,1],'种植公司盈利和棕油价格高度相关。棕油在马股有一定权重，但价格波动大，也受天气和政策影响。'],
+['商品','厄尔尼诺导致干旱，棕油产量预计下降。','厄尔尼诺减产棕油',[0.7,-0.5,2,0,1],'减产让价格有支撑，对种植公司短期有利，但产量下降也会影响销量。'],
+['商品','印尼产量大增，棕油库存堆高，价格下跌。','棕油价格下跌',[0.7,0.5,-2,0,0],'供过于求让价格下跌，种植公司盈利受压。单一商品行业，波动很大。'],
+['商品','通胀担忧加上央行购金，黄金创历史新高。','黄金创历史新高',[0.7,1,0,-1,8],'黄金是避险和抗通胀资产，在不确定的时候受追捧。但黄金不产生股息或利息，涨多了也可能快速回落。'],
+['商品','美元强势、利率上升，黄金价格明显回落。','黄金下跌',[0.8,-1,0,2,-6],'黄金不付利息，利率越高，持有黄金的机会成本越大，所以黄金常和美元、利率反向。'],
+['商品','电动车和AI带动用铜需求，铜价大涨。','铜价大涨',[0.7,0,1,2,1],'铜被称为「铜博士」，因为它的价格常反映全球经济。需求增加会利好矿业和相关行业。'],
+
+['医疗','一家美国生技公司的新药获得监管批准，另一家的试验却失败了。','生技公司药物审批消息',[0.7,0,0,3,0],'生技股是「成功就暴涨，失败就暴跌」。教训：单一行业和单一事件的风险高，要靠分散来降低。'],
+['医疗','政府推出药价改革，要压低药品价格。','药价改革，医疗股承压',[0.7,0,0,-3,0],'政策会直接影响盈利。这类利空通常只影响特定行业，如果你分散投资，影响就会小很多。'],
+['医疗','社会老龄化加快，医院和医疗服务的需求持续增加。','医疗需求长期上升',[0.7,0,2,2,0],'防御型行业在经济差时通常比较稳，老龄化带来长期需求。'],
+['医疗','疫情后，手套的需求下降，库存很高，价格低迷。','手套业低迷',[0.7,0,-1,0,0],'行业事件对分散的投资组合影响有限。教训：行业热潮会退，不要因为一时热点重仓单一行业。'],
+
+['消费','通胀让大家缩减开支，零售和餐饮的销量下降。','消费者缩衣节食',[0.7,1,-2,-1,1],'消费股对经济景气敏感，大家钱包缩紧，销量就会受影响。'],
+['消费','斋戒月和开斋节临近，零售、食品和交通需求旺盛。','节庆消费旺季',[0.7,0,2,0,0],'马来西亚的节庆带来季节性需求，消费、零售和物流公司受惠。'],
+['消费','政府宣布现金援助和公务员加薪，消费者手上钱变多。','政府派钱刺激消费',[0.7,-0.5,3,0,0],'财政政策直接提高消费力，零售和消费股常较快受惠，但政府赤字会增加。'],
+['消费','最低薪金上调，小企业担心成本上升。','最低薪金上调',[0.7,0,-1,0,0],'薪金提高有利员工消费，但对劳力密集的行业成本增加，利润率可能被压缩。'],
+['旅游','边境重新开放，国际游客明显回升，航空和酒店订位爆满。','旅游业复苏',[0.7,0,2,2,0],'旅游相关公司的业绩高度受人流影响。人流复苏，盈利可能快速改善。'],
+['旅游','油价下跌，加上旅游需求强劲，航空公司盈利大增。','航空股大涨',[0.7,0,2,1,0],'燃油是航空公司最大成本之一，油价下降加上旅客增加，利润就会明显提升。'],
+
+['房地产','OPR下调，房贷利率降低，买房的人变多。','降息带动房地产成交',[0.5,2,3,3,2],'贷款成本下降，买房负担减轻，房地产和REIT通常受惠。'],
+['房地产','美国商业地产空置率居高不下，REIT价格下跌。','商业地产承压',[0.8,-1,-1,-3,0],'办公楼需求下降加上利率偏高，让商业地产受压。REIT的价格和利率、空置率高度相关。'],
+['房地产','新加坡与柔佛新山的轻轨(RTS)进展顺利，柔佛房地产和工业地产受关注。','柔佛发展利好',[0.7,0,4,0,0],'大型基建和跨境经济区会带动区域房地产需求，但也容易有「炒作」的泡沫风险。'],
+['基建','政府宣布多项大型基建项目开始招标。','大型基建项目招标',[0.7,-0.5,3,0,0],'建筑和水泥、钢铁相关公司受惠。但要留意项目是否真的落实，以及公司利润率。'],
+
+['电讯','电讯业完成整合，竞争减少，价格战缓和。','电讯行业整合',[0.7,0.5,2,0,0],'电讯是防御型行业，现金流稳定、派息较好。竞争减少有助利润率。'],
+['公用事业','电价机制调整，公用事业的盈利更有保障。','公用事业电价调整',[0.7,0.5,2,0,0],'公用事业收入稳定，派息高。但受政府政策影响很大。'],
+['公用事业','政府推出再生能源政策和补贴，太阳能和绿色能源受关注。','再生能源政策利好',[0.7,0,3,1,0],'政策利好带来相关公司订单，但政策风险和竞争也大。'],
+
+['出口','马来西亚出口创新高，电子电气出口特别强劲。','出口数据亮眼',[0.7,0,4,2,0],'出口增长带动企业盈利和外资兴趣，马股和令吉都受惠。'],
+['出口','美国对东南亚商品加征关税，供应链担忧。','关税冲击出口',[0.7,0,-4,-3,2],'出口导向的经济体首当其冲，关税还会推高物价，让央行更难放松。'],
+['出口','中美贸易关系缓和，关税有望降低。','贸易缓和',[0.6,0,3,4,-1],'贸易紧张缓和，风险偏好上升，出口导向的马股和全球科技股都受惠。'],
+['出口','跨国企业为了分散风险，把工厂搬到东南亚(China+1)，马来西亚拿到新投资。','外资工厂搬迁，马来西亚受惠',[0.7,0,5,1,0],'外资投资带来就业、工业地产和出口，是马来西亚的长期利好。'],
+
+['债券','政府发行大量债券，市场供应增加，债券价格下跌。','政府大量发债',[0.7,-2,-1,0,0],'债券供应增加，收益率上升，价格下跌。持有债券的人短期会有账面亏损。'],
+['债券','市场强烈预期央行很快降息，债券价格开始上升。','降息预期推高债券价格',[0.6,3,1,2,1],'债券价格和利率反向：利率预期下降，债券价格上升。这是债券的「资本利得」。'],
+['债券','马来西亚的主权评级被评级机构调升。','主权评级调升',[0.7,3,3,1,0],'评级提高代表国家违约风险下降，债券收益率下降(价格上升)，也让外资更有信心。'],
+['债券','马来西亚的主权评级被评级机构展望调降。','主权评级压力',[0.7,-3,-4,0,2],'评级转差让外资担心，债券价格和股市都受压，令吉也可能走弱。'],
+['债券','外资大量买入马来西亚政府债券(MGS)。','外资涌入MGS',[0.7,3,2,0,-1],'外资买债，债券价格上升，也带动令吉走强。外资进出是令吉和债券的关键。'],
+['债券','加息周期接近尾声，市场开始看到利率见顶的迹象。','利率见顶，债券反弹',[0.8,3,2,3,1],'债券价格往往在加息结束前就开始回升，因为市场提前交易。'],
+
+['基金','政府宣布年度分红，稳定基金的派息率符合预期。','稳定基金派息公布',[1.2,1,0,0,0],'固定价格或低波动基金的魅力是稳定，但长期报酬通常不如股票。ASB有投资对象限制，非土著可看货币市场基金和债券基金。'],
+['基金','大市整体上涨，不少主动式基金的表现却跑输指数。','主动基金跑输大市',[0.7,1,4,6,0],'很多研究发现，长期而言大多数主动基金扣除费用后跑不赢指数。所以指数ETF对新手是一个简单、便宜的选择。'],
+['基金','这一季的大市风平浪静，大家的收益都不太高。','平淡的一季，费用悄悄吃掉回报',[0.7,0.8,0.5,0.8,0.5],'基金的销售费和管理费，在市场平淡时更明显。买基金前，先看清楚各种费用，因为复利会放大这个差距。'],
+['基金','REIT宣布稳定派息，但市场开始担心利率可能上升。','REIT派息稳定但利率担忧',[0.8,-1,-1,-1,0],'REIT吸引人的是股息，但利率上升时，其他较安全的收益工具变得更有吸引力，REIT价格会受压。'],
+['基金','年底税务季，朋友们都在讨论怎样合法节税，买PRS是一个选择。','年底买PRS节税',[0.7,1,1,1,0],'私人退休计划(PRS)有税务扣减优惠(设有上限，实际以最新规则为准)。但要记得它是长期的退休投资，不适合短期周转的钱。'],
+['基金','你每个月都固定投入RM500买指数基金，这几个月市场上上下下。','定期定额遇上震荡',[0.7,1,1,2,1],'定期定额(DCA)在价格低时买到更多，价格高时买得少，平均成本。它不保证赚钱，但让你不用猜最低点。'],
+
+['公司','(假设情境)一家马来西亚大型建筑公司账目出现问题，审计师拒绝签署。','建筑公司爆出账目问题(假设)',[0.7,0,-2,0,0],'单一公司出事，对整个蓝筹组合的影响有限。教训：这就是分散投资的价值，不要重押一只股票。'],
+['公司','一家电动车大厂销量下降，CEO的言论又引来争议。','电动车大厂销量与争议',[0.7,0,0,-3,0],'成长股的估值很依赖未来故事，销量和管理层争议让故事打折。'],
+['公司','美国科技巨头宣布数百亿美元的股票回购计划。','科技巨头大规模回购',[0.7,0,0,4,0],'回购减少流通股数，提高每股盈利，也向市场传递信心。'],
+['公司','一家大型本地股被纳入MSCI全球指数。','马股被纳入MSCI指数',[0.7,0,2,0,0],'追踪MSCI指数的国际基金需要买入成分股，带来额外买盘。'],
+['公司','一家海外大型支付公司爆出会计造假丑闻，创办人被调查。','金融科技公司造假丑闻',[0.7,1,0,-1,1],'造假丑闻会让整个行业都被怀疑。教训：看公司的盈利是否有现金流支持，而不只是漂亮的故事。'],
+
+['政治','政府公布年度财政预算案，加大基建和援助，同时调整部分税率。','财政预算案公布',[0.7,-1,2,0,0],'预算案让市场重新评估政策利好和赤字压力。有些行业受惠，有些成本增加。'],
+['政治','国内政局出现不确定性，外资观望。','政治不确定性',[0.7,-1,-4,0,2],'政治不确定性会让外资暂停投资。市场最讨厌的是「看不懂」。'],
+['政治','美国总统大选临近，各种政策传言满天飞。','美国大选不确定',[0.7,1,0,-3,2],'选举前市场常因政策不确定而波动，不同政策对不同行业影响不同。长期来说，企业盈利比政治更重要。'],
+['政治','政府推行补贴合理化，部分燃料补贴被取消，物价有上升压力。','补贴合理化',[0.7,-1,-1,0,0],'取消补贴改善政府财政，但短期推高物价，让消费者感到压力，央行也要关注通胀。'],
+['政治','政府调整销售与服务税(SST)的税率和范围。','税率调整',[0.7,0,-1,0,0],'税率调整影响企业成本和消费者的购买力，对不同行业冲击不同。'],
+
+['宏观','央行如市场预期，维持OPR不变。','央行维持利率不变',[0.7,0.5,0.5,0.5,0],'决议如预期，市场反应平淡。因为消息已经被「计入价格」，真正会引发大波动的是意外。'],
+['宏观','美国通胀数据低于预期，市场开始押注降息会更快。','通胀降温，降息预期升温',[0.6,2,2,5,1],'通胀降温给央行放松的空间，股票和债券都受惠，尤其是对利率敏感的科技股。'],
+['宏观','美国就业数据强劲得出乎意料，市场担心降息要延后。','好消息变坏消息',[0.8,-2,-1,-3,0],'经济太强，央行不敢降息，利率维持高位，对估值不利。这就是「好消息变坏消息」。'],
+['宏观','日本央行出乎意料地加息，日元飙升，全球「日元套利交易」被迫平仓。','日元套利平仓，全球抛售',[0.7,2,-3,-6,-1],'很多人借低利率的日元去买高风险资产，日元一升就被迫卖出，造成全球股市突然下跌。教训：杠杆让下跌变成连锁反应。'],
+['宏观','物价继续上涨，经济却在放缓，央行进退两难。','滞胀来袭',[0.9,-3,-3,-6,6],'通胀高又经济差，股票和债券都不好过，黄金和实物资产相对抗跌。这是最难配置的环境。'],
+['宏观','短期债券收益率持续高于长期债券，收益率曲线倒挂。','收益率曲线持续倒挂',[0.8,1,-1,-3,2],'倒挂常被视为衰退预警，但时间点很难抓。市场常在不确定的预警下震荡。'],
+['宏观','中国推出新一轮大规模经济刺激政策。','中国大规模刺激经济',[0.7,0,3,2,1],'中国需求增加，对区域经济和商品价格有利，马来西亚和亚洲市场受惠。'],
+['宏观','2020年11月，疫苗有效的消息传出，市场重燃希望。','疫苗利好，全球大涨(历史重演)',[0.4,-1,6,10,-4],'疫情阴霾看到尽头，大家从避险转为追求增长，黄金反而下跌。'],
+['宏观','美国政府债务上限僵局，评级机构下调美国信用评级。','美国评级被降',[0.7,-1,-1,-3,3],'连世界最安全的资产也会被质疑，黄金受到关注。不过市场常常很快恢复。'],
+['宏观','全球多家央行同步降息，市场流动性明显宽松。','全球央行同步放水',[0.4,3,4,7,4],'钱便宜、流动性多，各类资产都受惠。但要留意放水太久也可能推高通胀和泡沫。'],
+['金融','加息周期里，保险公司把保费投资在债券上，新买的债券收益率更高。','利率上升，保险公司受惠',[0.9,-2,2,0,0],'保险公司的投资收益和利率相关，利率适度上升通常让它们的投资回报变好。但债券价格下跌也会带来账面压力。'],
+['工业','全球航运运价大涨，港口、物流和航运公司订单增加。','航运运价上涨',[0.7,0,2,1,0],'全球贸易活跃、供应链紧张时，运价上涨对航运和港口业有利。但运价波动很大，也推高进口成本。']
+].map(function(a){return {c:a[0],clue:a[1],h:a[2],r:a[3],why:a[4]};});
+
+var ASSET=[['定存/货币基金','var(--sky)',0],['政府债券(MGS/Sukuk)','var(--lav)',0.8],['马股蓝筹','var(--mint)',1],['美股科技','var(--pink)',2],['黄金','var(--sun)',1.5]];
+var DECOY=[
+'某财经博主：现在是「史上最佳买点」，不买会后悔。',
+'朋友群里有人说他全仓某只股票，赚翻了。',
+'一位分析师预测大市将创新高，另一位却警告即将大跌。',
+'有媒体标题写着「专家：下半年很难说」。',
+'某基金经理表示会「保持谨慎，等待更明确的信号」。',
+'社交媒体上有人说有内幕消息，但没人说得出出处。',
+'最近的经济数据好坏参半。',
+'有机构上调了预测，也有机构下调了预测。',
+'电视节目请来的嘉宾，两个说会涨，一个说会跌。',
+'某券商发来「强烈建议买入」的宣传邮件。',
+'市场情绪指数停在中间，没有明显方向。',
+'一位资深投资者说：「短期涨跌我不预测。」'
+];
+function simLevel(l){
+  var N=ASSET.length,ROUNDS=8,FEE=0.01;
+  S.seen=S.seen||{};
+  var all=EV.map(function(e,i){return i;}),unseen=all.filter(function(i){return !S.seen[i];});
+  if(unseen.length<ROUNDS){S.seen={};unseen=all;}
+  var pool=shuffle(unseen).slice(0,ROUNDS),r=0,val=10000,base=10000,hist=[10000],worst=0,w=[3,2,3,2,1],prev=null,fees=0,sur=0,maxw=[];
+  function norm(a){var t=0,i;for(i=0;i<a.length;i++)t+=a[i];return t?a.map(function(x){return x/t;}):[1,0,0,0,0];}
+  function round(){
+    var e=EV[pool[r]];S.seen[pool[r]]=1;save();setAt('sim','sim',r+1,pool.length);
+    var hidden=Math.random()<(e.c==='历史'?0.15:0.3),lines;
+    if(hidden)lines=['这一季没有明显线索，没人说得准市场的下一步。'];
+    else{var d=shuffle(DECOY).slice(0,2);lines=shuffle([e.clue,d[0],d[1]]);}
+    app.innerHTML=bar(l.ico+' '+l.name)+'<div class="card lesson"><div class="qhead">'+pig('think',72)+'<div><b>第 '+(r+1)+' / '+pool.length+' 季</b> <span class="tag '+(e.c==='历史'?'':'b')+'">'+(e.c==='历史'?'🕰️ 历史重演':e.c)+'</span><br><span class="sub">目前资产 <b style="color:var(--ink)">'+rm(val)+'</b></span></div></div>'+
+      '<div class="qctx"><b>🔍 线索与噪音：哪一条才可靠？</b><ul style="margin:6px 0 0;padding-left:1.2em">'+lines.map(function(t){return '<li>'+t+'</li>';}).join('')+'</ul></div>'+
+      '<p class="sub" style="margin:0">滑杆是你上次的配置，不想动就直接确认，不用花换仓成本。每次调整配置，要付约 1% 的交易成本(按换掉的金额算)。每一回合约一个季度，历史事件的数字是教学用的缩放，而且市场有时不照剧本走。</p>'+
+      '<div class="alloc">'+ASSET.map(function(a,i){return '<div class="field"><label for="w'+i+'"><span class="dot" style="background:'+a[1]+'"></span>'+a[0]+'</label><input type="range" id="w'+i+'" min="0" max="10" value="'+w[i]+'"><output id="pw'+i+'"></output></div>';}).join('')+'</div>'+
+      '<div class="split" id="sp" aria-hidden="true"></div><p class="sub" id="turn" style="margin:0"></p>'+
+      '<div class="row"><button class="btn" id="ok">确认投资 →</button></div></div>';
+    wireBack(home);
+    function upd(){var i;for(i=0;i<N;i++)w[i]=+$('#w'+i).value;
+      var n=norm(w),sp='';for(i=0;i<N;i++){$('#pw'+i).textContent=(n[i]*100).toFixed(0)+'%';sp+='<i style="width:'+(n[i]*100)+'%;background:'+ASSET[i][1]+'"></i>';}
+      $('#sp').innerHTML=sp;
+      if(prev){var tv=0;for(i=0;i<N;i++)tv+=Math.abs(n[i]-prev[i]);tv/=2;$('#turn').textContent='换仓约 '+(tv*100).toFixed(0)+'%，预计成本 '+rm(val*tv*FEE)+'。';}else $('#turn').textContent='第一次配置不收成本。';}
+    for(var i=0;i<N;i++)$('#w'+i).oninput=upd;upd();
+    $('#ok').onclick=function(){reveal(e,hidden);};
+  }
+  function reveal(e,hidden){
+    var n=norm(w),i,tv=0;
+    if(prev){for(i=0;i<N;i++)tv+=Math.abs(n[i]-prev[i]);tv/=2;}
+    var fee=val*tv*FEE;fees+=fee;prev=n;maxw.push(Math.max.apply(null,n));
+    var surprise=Math.random()<0.2;if(surprise)sur++;
+    var rets=e.r.map(function(x,k){var v=x+(Math.random()*2-1)*ASSET[k][2];return (surprise&&k>0)?v*-0.5:v;});
+    var pr=0;for(i=0;i<N;i++)pr+=n[i]*rets[i];
+    var before=val;val=val*(1+pr/100)-fee;base=base*(1+e.r[0]/100);hist.push(val);
+    var net=(val/before-1)*100;if(net<worst)worst=net;
+    var good=net>=0;if(good)addCoins(3);
+    app.innerHTML=bar(l.ico+' '+l.name)+'<div class="card lesson"><div class="qhead">'+pig(good?'happy':'sad',72)+'<div><b>'+e.h+'</b></div></div>'+
+      (surprise?'<div class="note"><b>⚠️ 意外：</b>这一季市场的反应，和大多数人的预期相反。投资里常有这种时候，所以才需要分散。</div>':'')+
+      '<div class="chips">'+ASSET.map(function(a,k){return '<span class="rc '+(rets[k]>=0?'up':'dn')+'">'+a[0]+' '+pct(rets[k])+'</span>';}).join('')+'</div>'+
+      '<div class="fb '+(good?'ok':'no')+'"><b>你的组合这一季 '+pct(net)+'</b>（'+rm(before)+' → '+rm(val)+'）'+(fee>0?'，其中换仓成本 '+rm(fee):'')+(good?'，+3 金币':'')+'<br>'+(surprise?'（下面的解释，是市场「照剧本走」时的正常反应。）<br>':'')+e.why+'</div>'+
+      '<div class="tip">'+(hidden?'这一季没有线索，没人知道会发生什么。没有信息的时候，分散配置通常比下重注更安全。':'<b>真正可靠的线索是：</b>'+e.clue+' 其他几条是常见的噪音，听起来有道理，却没有证据。')+'</div>'+
+      '<div class="row"><button class="btn" id="nx">'+(r+1<pool.length?'下一季 →':'看总结')+'</button></div></div>';
+    wireBack(home);
+    $('#nx').onclick=function(){r++;if(r<pool.length)round();else end();};
+  }
+  function end(){
+    var ret=(val/10000-1)*100,beat=val>base,avgMax=maxw.reduce(function(a,b){return a+b;},0)/maxw.length;
+    var st=(beat&&worst>-10&&avgMax<=0.55)?3:(beat?2:1);
+    S.stars[l.id]=Math.max(S.stars[l.id]||0,st);addCoins(30);if(!S.simBest||ret>S.simBest.ret)S.simBest={ret:ret,final:val};
+    var title=ret>15?'投资大师猪':(ret>5?'稳健小富猪':(ret>=0?'平安小猪':'学费小猪'));
+    var mn=Math.min.apply(null,hist),mx=Math.max.apply(null,hist),sp=(mx-mn)||1;
+    var pts=hist.map(function(v,i){return (10+i*(280/(hist.length-1))).toFixed(1)+','+(70-(v-mn)/sp*55).toFixed(1);}).join(' ');
+    app.innerHTML=bar('📈 投资总结')+'<div class="card lesson" style="align-items:center;text-align:center">'+pig(ret>=0?'wow':'sad',110)+'<h2>'+title+'</h2>'+starsHTML(st)+
+      '<div class="res" style="width:100%"><div><small>最终资产</small><b>'+rm(val)+'</b></div><div><small>总回报</small><b>'+pct(ret)+'</b></div><div><small>只放定存会有</small><b>'+rm(base)+'</b></div><div><small>付出的换仓成本</small><b>'+rm(fees)+'</b></div></div>'+
+      '<svg viewBox="0 0 300 80" width="100%" height="80" role="img" aria-label="资产变化折线" style="max-width:420px"><polyline points="'+pts+'" fill="none" stroke="var(--pink)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>'+
+      '<div class="tip" style="text-align:left">你的组合'+(beat?'跑赢了':'输给了')+'定存。最差的一季是 '+pct(worst)+'，平均把 '+(avgMax*100).toFixed(0)+'% 放在最大的一项，遇到 '+sur+' 次市场「不照剧本走」。三星需要同时做到：跑赢定存、没有一季亏超过10%、平均最大一项不超过55%。重点不是每次都猜对，而是<b>分得开、不乱换、先分辨线索和噪音</b>。获得30金币！</div>'+
+      '<div class="row" style="justify-content:center"><button class="btn" id="again">再玩一次(100个情境，不重复出现)</button><button class="btn alt" id="map">回地图</button></div></div>';
+    wireBack(home);$('#again').onclick=function(){simLevel(l);};$('#map').onclick=home;
+  }
+  round();
+}
+
+/* ---------- scam & mind levels ---------- */
+var SCAM=[
+{q:'有人说：「保证每个月回报10%，零风险，本金安全。」这是？',o:['红旗：真实投资不可能保证高回报又零风险','好机会，因为他敢保证','正常的基金宣传'],a:0,why:'回报越高，风险通常越大。「保证高回报+零风险」是投资骗局最常见的承诺。'},
+{q:'你在交友App认识了一个人，聊了三周，对方热心教你一个「有内部渠道」的投资平台。这最像？',o:['朋友间的好意分享','感情和投资结合的骗局(俗称杀猪盘)','正常的理财课程'],a:1,why:'先建立感情和信任，再诱导你投资，是常见骗局。网友教你投资平台，一律先当成危险信号。'},
+{q:'平台上显示你赚了很多钱，但提款时被要求先缴「税金」或「手续费」才能提。你该怎么办？',o:['先付，反正是为了拿回钱','停止再汇钱，向银行和997求助并报案','叫朋友也一起投资'],a:1,why:'「提款前先缴费」是骗局的典型。多付的钱只会被继续拿走，越早停止损失越少。'},
+{q:'怎样确认一家投资公司或个人是否合法？',o:['看他的网站做得漂不漂亮','查证券委员会(SC)的持牌名单和投资者警示名单','看群里有多少人说好'],a:1,why:'网站、名片、截图都可以造假。官方名单才是依据。找不到，或者对方不愿意让你查，就不要投。'},
+{q:'WhatsApp或Telegram群里，「老师」每天带单，群友天天晒赚钱截图。这些截图可靠吗？',o:['可靠，因为这么多人赚钱','不可靠，截图可以造假，群里不少人可能是托','只要有一两个人赚就可靠'],a:1,why:'这类群常用「托」制造热闹气氛，让你觉得不入场就亏了。真正的投资不会靠群里的口号。'},
+{q:'对方说：「限时三小时，只剩5个名额，今天不加入就没机会了！」这是？',o:['因为产品真的很抢手','制造紧迫感的压力手法','正常的商业优惠'],a:1,why:'骗子最怕你冷静思考、问人、查资料，所以一定会催你立刻决定。遇到催促，反而该慢下来。'},
+{q:'自称警察、法庭或银行官员的人打来电话，说你涉及洗钱，要你把钱转到「安全户口」配合调查。这是？',o:['真的官方程序','骗局，应该挂断，自己用官方号码去核实','需要马上配合'],a:1,why:'官方单位不会要求你把钱转到个人或「安全」户口。挂断后，用官方网站上的号码自己打过去问。'},
+{q:'如果发现自己被骗了钱，第一时间最该做的是？',o:['先等几天看看','立刻拨打997(国家反诈骗中心)，通知银行并报警','先上网发文骂对方'],a:1,why:'越快通报，银行和警方越有机会冻结账户、拦截款项。拖越久，钱越容易被转走。'},
+{q:'一个计划说「拉朋友加入，你赚得更多」，而且主要收入来自发展下线。这很像？',o:['传销或金字塔骗局','正常的奖励制度','银行的优惠'],a:0,why:'收益靠拉人头而不是真正的产品或服务，是金字塔(传销)的特征。最后会因为没人加入而崩盘。'},
+{q:'一个投资计划里，早期投资者都准时收到高额回报。为什么这可能反而是危险信号？',o:['因为那是正常的利润','可能是用后来者的钱支付，也就是庞氏骗局(Ponzi)','因为公司特别赚钱'],a:1,why:'庞氏骗局靠新投资者的钱付给旧投资者，让大家看见「真的赚钱」。一旦新钱不够，就会崩盘。'},
+{q:'对方要你把钱汇到一个「个人」银行户口，而不是公司户口。你该？',o:['照做，这样比较快','提高警觉，这是红旗，先查证','要求打折'],a:1,why:'合法的投资公司通常有公司户口和正式文件。要求汇入个人户口，常见于骗局和「骡子户口」(mule account)。'},
+{q:'有人偷偷告诉你：「我有内幕消息，某股下周公布并购，你先买！」这是？',o:['千载难逢的机会','可能违法，也常常是炒高后出货的圈套(pump and dump)','没有任何风险的消息'],a:1,why:'内幕交易违法，而且你无法确认消息是真是假。通常是把你当成接盘的人。'},
+{q:'一个没人听过的加密货币，团队匿名，宣传「3个月涨100倍」。最可能的风险是？',o:['会自动涨100倍','高度投机，可能是拉高后卷款跑路(rug pull)','没有风险'],a:1,why:'团队匿名、没有真实产品、只靠炒作，是典型警讯。能亏光的钱才可以碰，而且不要碰来路不明的币。'},
+{q:'想查一个银行户口号码或电话号码是否曾涉及诈骗，可以用什么官方工具？',o:['随便问朋友','警方的Semak Mule平台','看对方的社交媒体粉丝数'],a:1,why:'警方提供的Semak Mule可以查询户口和电话是否被报告涉及诈骗。查不到不代表一定安全，但查到就要提高警惕。'},
+{q:'SC的「投资者警示名单」(Investor Alert List)是什么？',o:['证监会列出的、未经许可或可疑的投资公司和网站的名单','所有合法公司的名单','推荐买入的股票名单'],a:0,why:'名单有帮助，但新骗局不断出现，不在名单上不代表安全。最重要的是先确认对方是否持牌。'},
+{q:'你被骗后，有人主动联络你，说可以帮你「追回被骗的钱」，但要先付费。这是？',o:['好心人','二次诈骗','官方服务'],a:1,why:'专挑受害者再骗一次，叫做追款诈骗。真正的求助渠道是997、银行和警方。'},
+{q:'你在网上看到一位名人推荐某投资平台的影片，保证稳赚。你该？',o:['相信，因为是名人','先怀疑：可能是盗用形象或AI合成，去官方渠道查证','马上投入'],a:1,why:'现在AI可以合成逼真的影片和声音，名人形象常被盗用。别因为「看起来像」就相信。'},
+{q:'一个没有牌照的个人推销「保本基金」，年回报8%到12%。比较合理的反应是？',o:['先看他有没有持牌，并查清楚产品','相信，因为8%不算高','先投一点试试'],a:0,why:'要同时看牌照、产品文件和钱流向哪里。无牌照销售投资产品本身就是违规。'},
+{q:'你收到短信，说你的银行账户有问题，要你点链接登录处理。你该？',o:['点进去处理','不点，自己输入银行官方网址或打官方热线查证','转给朋友问'],a:1,why:'这是网络钓鱼(phishing)的常见手法。链接和登录页面都可能是假的，一输入密码就被盗。'},
+{q:'你的好朋友推荐了一个平台，说他自己也赚到钱了。你仍然应该？',o:['完全相信，因为是朋友','自己查牌照和商业模式，朋友也可能是受害者或无意识的下线','不用再查'],a:1,why:'朋友的好意不等于平台可靠，他也可能已经被骗，或者正在无意中帮骗子拉人。'}
+];
+var MIND=[
+{q:'你的朋友们都在买一只暴涨的股票，你怕错过。最合理的做法是？',o:['马上跟进，不然就错过了','先弄清楚它为什么涨、现在价格合理吗，再用事先决定的金额','借钱买更多'],a:1,why:'怕错过(FOMO)让人追高。先问「为什么涨」「值多少」，再用不会影响生活的金额。'},
+{q:'有两只股票，A赚了20%，B亏了20%。多数人的倾向是？',o:['卖掉赚钱的A，死守亏钱的B','卖掉亏钱的B，留着A','两只都卖'],a:0,why:'这叫处置效应：急着把赚的落袋，却不肯认亏。决定要看未来前景，不是看当初买价。'},
+{q:'「我已经亏了RM5,000，现在卖就真的亏了，所以再多买一些摊平。」这种想法的问题是？',o:['没有问题','在乎已经花掉的钱(沉没成本)，而不是未来前景','因为摊平一定会赚'],a:1,why:'已经亏掉的钱追不回来。每次决策都问：如果今天我手上是现金，我会买这只股票吗？'},
+{q:'一只股票以前是RM10，现在跌到RM5，你觉得「好便宜」。这是什么偏误？',o:['锚定效应：被旧价格牵着走','理性分析','分散投资'],a:0,why:'便宜不便宜看价值和盈利，不是看以前多少。有些股票跌到RM5，可能还是贵。'},
+{q:'大家都在讨论同一只股票，你也跟着买了。这是？',o:['羊群效应','独立分析','价值投资'],a:0,why:'人多不代表对。很多泡沫都是大家一起相信同一个故事。'},
+{q:'连续赚了几次之后，你把投资金额加大了好几倍，觉得自己很厉害。这可能是？',o:['过度自信：把运气当成能力','刚好是技术好','稳健的做法'],a:0,why:'短期的好成绩可能是运气。比较稳的做法是控制每次投入的上限，并记录自己的决策。'},
+{q:'你只看那些支持「这只股票会涨」的新闻，忽略负面的新闻。这是？',o:['确认偏误','独立思考','风险管理'],a:0,why:'要刻意找反方的意见，问自己：「如果我错了，会是什么原因？」'},
+{q:'这个月股市涨了很多，你觉得「接下来会一直涨」。这是什么偏误？',o:['近期偏误：把最近发生的事当成永远','价值判断','正常预测'],a:0,why:'人的脑袋容易被最近的事影响。看长期历史会发现涨涨跌跌是常态。'},
+{q:'股价连续涨了5天，你觉得「应该要跌了」，所以卖掉。这个想法的问题是？',o:['赌徒谬误：以为过去的涨跌会让下一次「轮到」反转','非常合理','没有问题'],a:0,why:'每天的价格变动并不会因为前几天的变动而「该」怎样。要看基本面和价值。'},
+{q:'市场大跌20%，你吓得睡不着。比较好的做法是？',o:['马上全部卖光','回头看你的计划和应急金，在平静的时候定好的规则才是依据','借钱加码'],a:1,why:'最糟的决定常常在最恐慌时做。有应急金、有计划，就不用被迫在低点卖出。'},
+{q:'一项投资跌了50%，要涨多少才能回本？',o:['50%','100%','75%'],a:1,why:'100元跌50%剩50元，要从50元涨到100元，需要涨100%。所以大亏之后回本很难，避免大亏比追求暴利更重要。'},
+{q:'你每天打开投资账户看好几次。这可能带来什么影响？',o:['增加焦虑和冲动交易','让你赚更多','没有影响'],a:0,why:'长期投资不需要每天盯盘。看得越频繁，越容易被短期的波动牵着走。'},
+{q:'关于「择时」(试图买在最低点、卖在最高点)，比较接近事实的是？',o:['很难做对，错过少数几天大涨，就可能大幅拉低总回报','很容易，只要看新闻','一定比长期持有好'],a:0,why:'市场最好的几天往往和最差的几天挨得很近，大多数人很难精准抓到。所以才有定期定额和长期持有的做法。'},
+{q:'网上到处都是「靠这只股票赚到百万」的故事。这里有什么盲点？',o:['幸存者偏误：看不到亏掉、没人讲的人','这些故事代表所有人','故事越多越可信'],a:0,why:'赚到的人愿意讲，亏掉的人安静消失。所以听到的成功故事，不能当成平均结果。'},
+{q:'你把赢来的钱当成「免费的钱」，拿去冒更大的险。这叫做？',o:['心理账户','资产配置','风险对冲'],a:0,why:'钱没有「赢来的」和「辛苦赚的」之分，一样会减少。别因为是盈利就放松风险控制。'},
+{q:'你只买自己熟悉的国家和公司的股票，比如只买马股。这可能带来什么问题？',o:['本土偏好：分散不足，一个国家出事影响很大','一定更安全','没有问题'],a:0,why:'熟悉感让人觉得安全，但风险没有因此变小。可以考虑一部分用海外指数基金来分散。'},
+{q:'一个「下一个某某巨头」的故事特别动听，你很心动。最好先问自己？',o:['它现在赚钱吗？价格合理吗？故事里的假设成立吗？','它的名字好不好听','别人买了没'],a:0,why:'动听的故事容易让人忽略数字。多问「证据在哪里」，少被气氛带着走。'},
+{q:'想减少冲动决定，最有效的方法是？',o:['提前写好投资计划(如定期定额、止损规则)，并给自己冷静一天','只相信直觉','每天换策略'],a:0,why:'人在情绪里做的决定常常后悔。预先写下规则，等于让「冷静的你」帮「冲动的你」做决定。'},
+{q:'你借钱买股票，遇到大跌后券商要求你补钱，补不出就被强制卖出。这个过程里最大的危险是？',o:['暂时的亏损变成永久亏损','因为股票太便宜','没有危险'],a:0,why:'杠杆让你没有能力等到反弹。不借钱投资，才有时间等市场恢复。'},
+{q:'投资赚到一笔后，朋友取笑你「只赚这么少」。最健康的反应是？',o:['回到自己的目标和风险承受力，不和别人比较','马上加大投资','怀疑自己的计划'],a:0,why:'别人的成绩没有扣除风险，也不是你的目标。比较会让人冒不必要的险。'}
+];
+function scamLevel(l){
+  var html='<h3>骗局红旗清单</h3><div class="two">'+
+  ['保证高回报、零风险(或每月固定几%)','催你立刻决定：限时、限名额','要你拉人头，赚更多下线奖金','陌生人或网友带你投资(交友App、WhatsApp、Telegram)','要你汇到个人户口，或转加密货币','提款前要先缴税、手续费、保证金','没有牌照，或不让你查证','冒充官员，要你转到「安全户口」'].map(function(t){return '<div class="mini"><span class="tag">🚩</span> '+t+'</div>';}).join('')+'</div>'+
+  '<div class="tip"><b>遇到可疑情况，记住三步：停、查、问。</b><br>停：先别汇钱，不要被催促。查：到证券委员会(SC)的网站查持牌名单和投资者警示名单；用警方的Semak Mule查户口和电话。问：问家人、朋友或银行。</div>'+
+  '<div class="note"><b>如果已经被骗：</b>马上拨打<b>997</b>(国家反诈骗中心)，通知银行，也向警方报案，越快越好。不要相信自称能帮你追回钱、却要你先付费的人。以上渠道和做法请以官方网站最新说明为准。</div>';
+  lessonLevel(l,html,null,SCAM);
+}
+function mindLevel(l){
+  var B=[['FOMO 怕错过','别人都在赚，我也要上。'],['亏损厌恶','亏钱的痛苦比赚钱的快乐更强烈，导致不肯认亏、急着落袋。'],['沉没成本','在乎已经亏掉的钱，而不是未来前景。'],['锚定','被旧价格牵着走，以为跌了就便宜。'],['羊群效应','大家都在买，所以我也买。'],['过度自信','连赢几次，就把运气当成能力。'],['确认偏误','只看支持自己想法的消息。'],['幸存者偏误','只听到赚到的人，看不到亏掉的人。']];
+  var html='<h3>你的大脑会这样骗你</h3><div class="two">'+B.map(function(b){return '<div class="mini"><h3>'+b[0]+'</h3><p class="sub" style="margin:0">'+b[1]+'</p></div>';}).join('')+'</div>'+
+  '<div class="tip"><b>对策不是「变冷静」，而是「提前定规则」。</b>例如：只用不影响生活的钱、定期定额、预先决定止损和目标、重大决定前冷静一天。</div>'+
+  '<div class="note"><b>一个会让你警觉的算术：</b>亏20%要涨25%才回本，亏50%要涨100%。所以避免大亏，比追求大赚更重要。</div>';
+  lessonLevel(l,html,null,MIND);
+}
+
+
+home();
+initCloud();
+})();
+</script>
+
+</body></html>
